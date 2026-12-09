@@ -1,68 +1,86 @@
-<!-- 이 파일은 posts/2026-12-08.md의 사본입니다. 자동 생성됨. -->
-# 2026-12-08 기술 블로그 모음
+<!-- 이 파일은 posts/2026-12-09.md의 사본입니다. 자동 생성됨. -->
+# 2026-12-09 기술 블로그 모음
 
-## [운영 DB master 권한을 회수하기까지](https://tech.inflab.com/20261128-db-schema-auto-migration/)
-- 회사: 인프런
-- 본문 요약: 인프랩 보안 강화 시리즈 첫 글로, 인프런·랠릿의 스키마 변경을 db-schema 저장소 PR로 관리하면서도 머지 후 실행은 master 권한을 상시 보유한 DB 담당자가 손으로 하던 구조를 바꾼 과정입니다. 머지되면 Argo Events/Argo Workflows가 공식 Flyway 이미지로 파일을 자동 실행하고, 실행 기록은 flyway_schema_history에, 작성·승인·머지 이력은 PR에 남기며 Slack·Jira로 결과를 알립니다. 이후 담당자의 master 권한을 회수해 평소엔 RDS IAM 인증을 쓰는 Workflow만 스키마를 바꿀 수 있게 했습니다.
-- 주목할 point: 필수 검사 migration-review가 정적 검사(머지된 파일 수정·파일명 규칙·버전 중복·파일 내 lock_timeout/statement_timeout 변경 차단)와 운영과 비슷한 빈 PostgreSQL에서 처음부터 실행해 보는 두 단계로 머지를 막습니다. 실패 시 자동 재실행하지 않고 멈춘 뒤 db:fix-failed 라벨 PR + flyway repair로 복구하며, 잠금 대기 초과(55P03)이면서 첫 구문이고 create index concurrently가 아닐 때만 5분간 재개를 기다립니다. 장애 대응 직접 실행분은 db:emergency-applied 라벨로 기록만 남기고, 이제 머지 후 대부분 1~2분 안에 반영됩니다.
-- keyword: #Flyway #PostgreSQL #ArgoWorkflows #최소권한 #스키마마이그레이션 #DevOps
-
-## [에이전트, 개념부터 같이 정리해봐요 — 워크플로와 하네스, 도구](https://d2.naver.com/helloworld/3643442)
+## [Kubernetes에서 HBase WAL 저장소 고르기](https://d2.naver.com/helloworld/0483461)
 - 회사: 네이버 D2
-- 본문 요약: (원문이 자바스크립트 렌더링 페이지라 본문을 직접 확인하지 못해 velopers.kr 요약을 기반으로 작성) 워크플로·에이전트·하네스의 경계를 "다음 실행 순서를 누가 소유하는가"로 정리합니다. 코드가 순서를 소유하면 워크플로, 모델이 관측에 따라 도구를 고르면 에이전트 루프이며, 둘을 섞은 에이전틱 워크플로까지 구분합니다. 실행 경로를 미리 그릴 수 있는 업무는 워크플로를 우선하고, 예측이 어려우면서 검증 수단이 있는 구간만 에이전트에 위임하라고 권합니다.
-- 주목할 point: 하네스를 루프·도구·상태(대화 이력·장기 기억·도메인 지식)·컨텍스트·권한/상한/관측으로 구성하고, 최대 턴·권한 승인·체크포인트·자동 압축·JSONL 기록으로 비용과 실패 복구를 관리한다는 관점입니다. 도구의 이름·설명·스키마·응답·오류 자체가 모델의 다음 행동을 정하는 프롬프트이므로 오류 원인, 입력 수정 조건, 부분 반영 여부, 멱등성까지 전달해야 한다는 점과 MCP(도구 표준화)·A2A(목표 위임)의 구분을 짚습니다.
-- keyword: #AI에이전트 #하네스 #워크플로 #MCP #A2A #LLM
+- 본문 요약: 사내 데이터 플랫폼 AIDA는 그동안 YARN의 Docker 지원으로 HBase를 띄웠는데, Hadoop 쪽 rolling restart 때문에 RegionServer가 죽고 공용 HDFS NameNode 부하로 flush·compaction이 늦어지는 문제가 있었습니다. 그래서 HBase를 Kubernetes로 옮기면서 저장소를 다시 골랐습니다. HFile은 크고 한 번 쓰면 바뀌지 않아 JuiceFS에 둘 수 있지만, 작은 데이터를 자주 쓰고 매번 sync를 기다리는 WAL은 기준이 다릅니다. 글은 RegionServer 장애 뒤 WAL split으로 복구하는 경로에서 저장소가 갖춰야 할 네 가지 조건을 뽑고 HDFS·JuiceFS·Ceph RBD를 비교합니다.
+- 주목할 point: 네 조건을 모두 만족한 저장소는 HDFS뿐이었습니다. JuiceFS는 sync 1회 비용이 사내 오브젝트 스토리지에서 HDFS의 약 130배였고, lease 회수가 없어 죽은 것으로 판정된 RegionServer의 쓰기를 막지 못합니다. Ceph RBD는 sync 비용은 HDFS 수준이지만 한 노드에서만 쓸 수 있습니다. 그래서 결론은 HFile은 JuiceFS에, WAL은 클러스터마다 띄우는 WAL 전용 소규모 HDFS에 저장하는 구성입니다. RegionServer를 강제 종료하는 실험을 반복했을 때 모두 클라이언트 요청 실패 없이 복구됐습니다.
+- keyword: #HBase #WAL #Kubernetes #HDFS #JuiceFS #CephRBD
 
-## [멈추지 않는 도시를 만드는 기술, WOOWACON 2026](https://techblog.woowahan.com/29098/)
-- 회사: 우아한형제들
-- 본문 요약: (원문 사이트 접근이 차단(403)되어 원문 확인 불가 — velopers.kr 요약 기반) '멈추지 않는 도시'를 주제로 주문 전 탐색부터 배달 완료까지 고객·가게·라이더가 겪는 기다림을 줄이는 기술 사례를 공유한 WOOWACON 2026 소개 글입니다. 41개 세션에서 초개인화, 조리·배달 시간 예측, 우천 수요 예측, 로봇 배달, SRE와 AI 에이전트 등을 다뤘습니다.
-- 주목할 point: 서비스 지연을 고객·가게·라이더 간 대기 흐름으로 쪼개 보는 관점, 그리고 AI 활용 자체보다 문제 정의·의사결정 근거·시행착오를 공개하는 발표 구성을 강조합니다.
-- keyword: #WOOWACON #배달의민족 #수요예측 #로봇배달 #SRE #AI에이전트
+## [한 몸에서 이웃으로: Cilium에서 분리해 eBPF 다시 만든 n3r Egress Gateway](https://d2.naver.com/helloworld/1793962)
+- 회사: 네이버 D2
+- 본문 요약: NAVER Engineering Day 10th 발표 영상을 공개한 글입니다. 영상 자체는 확인하지 못해 페이지 소개문 기준으로 정리했습니다. 컨테이너 플랫폼 n3r의 Egress Gateway는 원래 Cilium 포크 안에 있었습니다. 그래서 Cilium을 업그레이드할 때마다 수정한 diff를 전부 검토해야 했고, 장애가 나면 어느 쪽 문제인지 가르기 어려웠으며, eBPF verifier의 instruction 한계 때문에 기능을 넣기도 힘들었습니다. 그래서 Cilium은 CNI로 그대로 두고, 그 옆에 독립된 eBPF datapath(tcx multi-prog)로 Egress Gateway를 처음부터 다시 만들었습니다.
+- 주목할 point: 레퍼런스 없이 내려야 했던 설계 결정 네 가지를 다룹니다. ① NAT 엔트리를 HASH와 LRU 중 어떤 map에 둘지 ② 언제 누가 지울지(eager GC, TCP state machine) ③ 빈 포트를 빨리 찾는 lookup 알고리즘과 최악의 경우 보장 ④ 이벤트 전달 방식(perfbuf와 ringbuf를 측정하고 커널 벤치마크에 기여)입니다. port sharding과 BGP/ECMP HA, reverse DSR 구성도 함께 소개합니다.
+- keyword: #eBPF #Cilium #EgressGateway #Kubernetes #CNI #NAT
 
-## [AI 시대 클라우드 운영, 표준화와 검증이 먼저다 – AWS re:Invent 2026 Meetup 후기](https://tech.cloud.nongshim.co.kr/blog/aws/4711/)
+## [AI 에이전트 다계층 보안, 프롬프트에서 도구 실행까지 – AWS re:Invent 2026 현장 리뷰](https://tech.cloud.nongshim.co.kr/blog/aws/4808/)
 - 회사: 농심데이터시스템
-- 본문 요약: 11월 30일 re:Invent 현장에서 열린 두 Meetup(A new area of AWS Cloud Observability, Dealing with Terraform/IaC/Compliance in AI-era·COM354)을 정리한 후기입니다. 옵저버빌리티에서는 텔레메트리 공통 규칙과 데이터 품질이, AI 기반 IaC에서는 권한 분리와 테스트·승인 절차가 먼저라는 결론입니다. 멀티 클라우드 Tier-0 워크로드의 벤더 종속 회피 요구와 이그레스·보안 부담의 충돌, OTel 계측이 EC2·Lambda·ECS·Glue마다 달라 생기는 운영 마찰을 다룹니다.
-- 주목할 point: 서드파티 에이전트 도입에 보안 심사만 약 6개월, 300개 이상 앱의 대시보드·알림·쿼리 언어(PromQL·SPL) 전환 비용이 걸림돌로 소개됩니다. 대안으로 OTel 기반 저장소 전환+서비스 태그, 사내 포털로 벤더 문서 큐레이션, OpenTelemetry Weaver로 시맨틱 컨벤션 검증이 언급되며, 대화형 에이전트가 주 진입점이 돼도 비표준 텔레메트리는 오분석과 토큰 낭비로 이어져 결국 "데이터 문제"로 돌아온다고 강조합니다.
-- keyword: #AWSreInvent #Observability #OpenTelemetry #Terraform #IaC #DevSecOps
+- 본문 요약: re:Invent 2026의 Level 300 워크숍 SEC341을 정리한 후기입니다. 가상의 은행 AI 비서에서 "AI가 이체할 수 있다고 해서 이체해도 되는 것은 아니다"라는 문제를 다룹니다. Cognito로 인증만 된 상태에서는 조회 권한만 있는 분석가의 이체 요청도 Lambda 도구까지 전달됐습니다. 이를 막기 위해 AgentCore Gateway와 Policy Engine(Cedar)으로 역할·금액·승인 이력에 따른 인가를 모델 판단과 분리해 적용합니다. 입력은 Bedrock Guardrails의 공격 분류와 Cedar 키워드 검사로 프롬프트 인젝션에 대비합니다.
+- 주목할 point: 호출자별 Rate Limiting은 짧은 폭주를 일부 허용하는 근사적인 제어이고, 제한 기능에 장애가 나면 요청이 통과하는(Fail Open) 특성이 있습니다. 그래서 가용성·비용 보호에는 유용하지만 민감한 업무의 인가를 대신할 수 없습니다. 반복되는 악용에는 CloudWatch 알람 → EventBridge → Step Functions → Lambda로 이어지는 자동 대응을 붙입니다. 이 흐름은 해당 호출자의 호출량 한도를 0으로 바꾸고 SNS로 알립니다.
+- keyword: #AI에이전트 #AmazonBedrockAgentCore #Cedar #Guardrails #프롬프트인젝션 #reInvent
 
-## [Project Quantum Leap: Cloudflare는 2027년에 포스트 퀀텀 전환을 완전히 완료합니다](https://blog.cloudflare.com/ko-kr/project-quantum-leap/)
-- 회사: Cloudflare
-- 본문 요약: 2029년으로 잡았던 포스트 퀀텀(PQ) 전환 완료 시점을 2027년으로 2년 앞당긴다는 발표입니다. AI로 가속된 암호 연구와 NSA·CISA·ONCD 공동 성명을 계기로, RSA·타원 곡선 암호에 의존하는 모든 시스템을 전환합니다. 현재 Cloudflare로 들어오는 사람 트래픽의 73%가 PQ 암호화를 쓰지만 인증은 여전히 기존 인증서라, 이제 인증 전환을 가속한다고 설명합니다.
-- 주목할 point: '지금 수집, 나중에 해독' 위협 때문에 암호화를 먼저, 인증은 나중에 바꿨던 우선순위가 AI 가속 연구로 바뀌었다는 논리가 핵심입니다. 일정은 2026년 내부 CA 등 핵심 구성요소 PQ 지원 → 2027년 1분기 PQ MTC(Merkle Tree Certificates) 인증서 발급 준비 → 2분기 모든 인터페이스에서 PQ JWT·TLS·SSH 지원 → 2027년 전 제품·인프라 완료이며, 주요 공급업체에도 PQ 사용을 의무화합니다. 원본 서버가 준비되지 않았다면 Cloudflare Tunnel 뒤에 두는 방법을 안내합니다.
-- keyword: #포스트퀀텀 #PQC #TLS #MerkleTreeCertificates #WebPKI #보안
+## [Leak은 없는데 서버는 죽었습니다.](https://medium.com/ssgtech/leak%EC%9D%80-%EC%97%86%EB%8A%94%EB%8D%B0-%EC%84%9C%EB%B2%84%EB%8A%94-%EC%A3%BD%EC%97%88%EC%8A%B5%EB%8B%88%EB%8B%A4-4e98961b10be)
+- 회사: SSG.COM
+- 본문 요약: 약 20개 제휴 MSA와 티켓팅 주문/클레임이 의존하는 Oracle 기반 마스터 조회 서비스에서 Pod 재시작과 CPU throttling이 반복된 사례입니다. 그런데 heap dump의 Leak Suspect도, Datadog Profiler도 단서를 주지 못했습니다. CPU를 1→6 core로, Replica를 5→15대로 증설하고, HikariCP 풀을 공유하던 Consumer를 분리하고, OkHttp로 전환했지만 재발했습니다. 추적해 보니 조회한 원본 DTO를 쥔 채 응답 DTO를 다시 만드는 흐름 때문에 요청 중 할당량과 동시에 살아 있는 객체가 커진 것이 원인이었습니다.
+- 주목할 point: 수정 후 관찰 구간에서 Major GC 표시값은 최대 9.8에서 0으로, CPU 사용량은 최대 10.8 core에서 0.07 core로, throttling은 0으로 떨어졌습니다. 다만 집계 그래프 값은 실제 횟수와 다르다고 일일이 단서를 단 점이 돋보입니다. 재발 방지책으로는 ① lastState·exit code·probe로 종료 이유를 먼저 확인하고 ② GC 후 기준선으로 누수와 할당률을 구분하고 ③ 대량 변환 경로(convertValue·copyProperties 등)와 조회 상한을 점검하고 ④ 재시작·GC 알람을 보강하라고 정리합니다.
+- keyword: #JVM #G1GC #heapdump #Pod재시작 #OOM #메모리할당
 
-## [EDR 보안관제란? 엔드포인트에서 시작하는 실시간 위협 탐지·대응](https://library.gabia.com/contents/infrahosting/16232/)
-- 회사: 가비아
-- 본문 요약: 백신·방화벽만으로는 APT·파일리스·랜섬웨어 같은 지능형 위협을 막기 어렵다며 EDR 보안관제의 역할을 설명합니다. 업무에 생성형 AI·자동화 에이전트가 섞이면서 단말의 도구 호출·스크립트 실행이 늘고, 정상 업무처럼 보이는 연속 행위 속에 침해·권한 남용이 숨을 수 있어 엔드포인트의 실제 실행 흔적을 관리해야 한다고 봅니다(OWASP LLM Top 10의 Excessive Agency 인용).
-- 주목할 point: 일반 관제와 다른 EDR 특화 기준으로 ① 프로세스·접근·연결을 단말 기준 타임라인으로 재구성하는 가시성, ② 자동 처리와 원격 실시간 대응(RTR)으로 탐지에서 조치까지 바로 잇는 대응, ③ 24×365 위협 헌팅(MTH)을 제시합니다. 자사 서비스 소개 성격이 섞인 글입니다.
-- keyword: #EDR #보안관제 #RTR #위협헌팅 #엔드포인트보안
+## [대륜법무법인의 Amazon Connect를 통한 콜센터 혁신 사례](https://aws.amazon.com/ko/blogs/tech/daeryun-call-center-innovate-using-connect/)
+- 회사: AWS
+- 본문 요약: 법무법인 대륜의 리걸테크를 맡은 SKYZKOREA가 Amazon Connect로 예약 접수 전화 채널을 새로 구축한 사례입니다. 영업시간 외 전화는 AI 컨택센터(AICC)가 받고, 영업시간 내 전화도 Connect로 옮겼습니다. 컨택 플로우에서 기존 ERP와 AI 파이프라인을 직접 호출해 고객 식별, 문의 자동 생성, AI 요약, 유입경로 매칭을 붙였습니다. ARS 단계에서 끊긴 통화까지 기록되면서 이탈 구간을 처음으로 측정할 수 있게 됐습니다.
+- 주목할 point: 2026년 8월 기준 성과는 다음과 같습니다. 즉시 연결되지 않은 전화의 80% 이상을 48시간 안에 콜백으로 회수했고(콜백까지 중앙값 5분 이내), 기존 의뢰인의 약 75%는 담당자에게 바로 연결됐습니다. 보이는 ARS를 선택한 고객의 약 20%는 통화 중에 예약을 마쳤고, 녹음된 접수 통화의 99% 이상이 전사·AI 요약 처리됐습니다. 통화 중 지연을 줄이려고 조회는 동기로, 쓰기는 SQS 기반 비동기로 나눴습니다.
+- keyword: #AmazonConnect #AICC #ContactLens #SQS #콜센터 #ERP연동
 
-## [직접 만들어 보는 MoE: 라우터는 토큰마다 전문가를 어떻게 고르는가](https://blog.kyobodts.co.kr/2026/12/08/%ec%a7%81%ec%a0%91-%eb%a7%8c%eb%93%a4%ec%96%b4-%eb%b3%b4%eb%8a%94-moe-%eb%9d%bc%ec%9a%b0%ed%84%b0%eb%8a%94-%ed%86%a0%ed%81%b0%eb%a7%88%eb%8b%a4-%ec%a0%84%eb%ac%b8%ea%b0%80%eb%a5%bc-%ec%96%b4%eb%96%bb/)
-- 회사: 교보DTS
-- 본문 요약: MoE 라우터(선형 레이어 하나 → softmax → Top-k → 가중합)를 PyTorch로 직접 구현하고 전문가 8개·Top-2·d_model 512 설정을 Dense FFN(1x·2x·8x)과 비교 측정했습니다. MoE는 전체 파라미터 16.80M로 가중치 메모리가 Dense 8x와 같은 67.2MB지만, 토큰당 활성 파라미터는 4.20M로 지연시간이 모든 구간에서 Dense 8x보다 빠르고 Dense 2x보다 느렸습니다.
-- 주목할 point: 무작위 라우터에서도 토큰 8개만 모이면 평균 7.2개, 32개부터는 8개 전문가가 모두 선택돼 배치 처리 시 사실상 전체 가중치가 필요합니다. 보조 손실(Switch Transformers 식, 계수 0.01)이 없으면 한 전문가가 토큰 28.8%까지 몰리고 5회 중 3회는 거의 놀고 있는 전문가가 생겼지만, 넣으면 최대 14.0%로 고르게 나뉩니다. 서버 메모리는 전체 파라미터 기준(Qwen3-30B-A3B BF16 ≈ 61GB)으로 잡아야 한다는 결론이며, 장난감 모델 실험이라는 한계도 명시합니다.
-- keyword: #MoE #MixtureOfExperts #PyTorch #LLM #로드밸런싱 #라우터
+## [[기술 분석] AI 데이터센터 전력 운영의 숨은 위험: 배터리 열 폭주(Thermal Runaway)의 화학적 메커니즘과 4대 전조 인자 분석](https://tech.ktcloud.com/entry/2026-12-ktcloud-data-center-battery-thermal-runaway)
+- 회사: KT 클라우드
+- 본문 요약: 정전이나 순시 전압 강하가 생기면 비상발전기가 기동할 때까지 UPS 배터리가 전력을 책임집니다. AI·GPU 확산으로 UPS 용량이 커지면서 리튬 배터리 채택이 늘었고, 함께 열 폭주 위험도 커졌습니다. 글은 열 폭주를 SEI 피막 분해(약 90~130°C)와 자가 발열, 분리막 용융과 내부 단락(약 130~180°C), 양극 구조 붕괴와 산소 방출의 3단계로 설명합니다. NMC·LFP·VRLA 배터리별 위험 특성도 비교합니다.
+- 주목할 point: 단일 셀의 이상 발열은 랙에서 스트링, 배터리 룸 전체로 도미노처럼 번질 수 있습니다. 그래서 4대 전조 인자를 잡아낼 셀 레벨 모니터링, 오프가스 감지, BMS 인터록, AI 기반 예지보전을 묶어 예방 운영 전략으로 제시합니다.
+- keyword: #데이터센터 #배터리열폭주 #UPS #BMS #오프가스감지 #예지보전
 
-## [AI Agent 운영 비용을 줄이는 5가지 아키텍처 최적화 전략](https://blog.kyobodts.co.kr/2026/12/08/ai-agent-%ec%9a%b4%ec%98%81-%eb%b9%84%ec%9a%a9%ec%9d%84-%ec%a4%84%ec%9d%b4%eb%8a%94-5%ea%b0%80%ec%a7%80-%ec%95%84%ed%82%a4%ed%85%8d%ec%b2%98-%ec%b5%9c%ec%a0%81%ed%99%94-%ec%a0%84%eb%9e%b5/)
-- 회사: 교보DTS
-- 본문 요약: AI Agent 비용을 LLM 추론, 오케스트레이션(반복 추론·Agent 간 협업), Tool 실행, 인프라(Runtime·Memory·관측)로 분해하고 AWS 기반 최적화 구조를 제안합니다. 다섯 가지 전략은 Model Routing, Prompt Caching, Context Optimization, Reasoning Loop Control, Observability/Cost Analytics이며 AWS Well-Architected Agentic AI Lens와 Bedrock AgentCore를 참조합니다.
-- 주목할 point: Cost Explorer는 실시간이 아니라 요청별 예산 강제에 맞지 않으므로, 실행 중 토큰·단가로 추정 비용을 계산해 추가 호출을 막고 청구 데이터와 대조해 보정하라고 권합니다. 가상 시나리오(작업당 호출 4→2회, 토큰 축소)로 월 40→40(약 68.2%) 절감을 보이되 실측이 아님을 명시하고, 값싼 모델의 재시도 비용·과도한 루프 제한의 부작용 등 비용-품질-안정성 균형을 강조합니다.
-- keyword: #AIAgent #비용최적화 #AmazonBedrock #PromptCaching #ModelRouting #FinOps
+## [[사례연구] CI/CD 도구 다섯 개의 접근 권한을 하나의 기준으로](https://tech.ktcloud.com/entry/2026-12-ktcloud-cicd-okta-access-control)
+- 회사: KT 클라우드
+- 본문 요약: GitHub·Gitea·Harbor·ArgoCD·Vault 다섯 도구의 인증과 권한을 하나의 IdP(Okta)로 묶은 사례입니다. 처음에는 전사 IdP의 변경 권한이 없어서 그룹을 만들 수 없었습니다. 그래서 GitHub 팀을 손으로 채우고, ArgoCD는 GitHub OAuth 팀 정보를 그룹처럼 빌려 쓰는 식으로 우회했습니다. 그 결과 멤버 한 명이 바뀌면 여러 도구의 권한이 연쇄로 바뀌는 수동 관리 부담이 생겼습니다. 이를 Okta 공통 팀 그룹을 기준으로 정리했습니다.
+- 주목할 point: 핵심은 "팀 소속"과 "서비스 사용 자격"을 분리해 권한 부여와 회수를 자동화한 설계입니다. 개발 클러스터의 셀프서비스 빌드·배포 권한과 프로덕션 배포(별도 승인 경로)의 경계도 분리해 유지합니다. 처음의 우회가 "그 시점에 동작하게 만든 현실적 선택"이었다는 회고도 함께 담았습니다.
+- keyword: #CICD #Okta #RBAC #ArgoCD #Vault #접근제어
 
-## [[인터뷰] "PR이 새로운 Figma 파일입니다"](https://tech.buzzvil.com/blog/the-pr-is-the-new-figma-file)
-- 회사: 버즈빌
-- 본문 요약: 디자이너가 프로덕션 레포에 직접 코드를 올리게 되면서(디자인 PR 2026년 1분기 10건 → 3분기 245건) 생긴 "어디서 보느냐" 문제를 DevOps팀이 PR별 프리뷰 임시환경으로 해결한 과정을 CDO와 DevOps 엔지니어 인터뷰로 소개합니다. RFC 후 프론트엔드(라벨 하나당 앱 하나, PR에 URL 게시)를 6월 먼저 출시하고, 백엔드는 스테이징 위에 변경 서비스만 띄우고 요청 헤더 전파로 라우팅하는 방식으로 이어갔습니다.
-- 주목할 point: 출시 직후 사내망 접근 권한, 스테이징의 SDK 전용 트래픽 허용, CDN 에셋 404·CORS, 빌드 전 ArgoCD 환경 생성으로 인한 ImagePullBackOff 등이 깨졌고 하나씩 고쳤습니다. 디자이너 전용 경로 없이 필수 체크+코드 오너 승인, AI 리뷰 에이전트를 적용했고, Figma Dev Mode 시트가 4월 24개에서 11월 0개가 됐으며 프리뷰 준비는 프론트 6.1분·백엔드 2.6분입니다. 남은 과제는 네이티브 SDK 화면과 외부 파트너 접근입니다.
-- keyword: #프리뷰환경 #ArgoCD #Kubernetes #DevOps #디자인시스템 #개발자경험
+## [Microsoft — fabric-cicd: Microsoft Fabric 워크스페이스 코드 우선(Code-First) CI/CD 배포 아키텍처](https://blog.megazone.io/2026/12/09/microsoft-fabric-cicd-microsoft-fabric-%ec%9b%8c%ed%81%ac%ec%8a%a4%ed%8e%98%ec%9d%b4%ec%8a%a4-%ec%bd%94%eb%93%9c-%ec%9a%b0%ec%84%a0code-first-ci-cd-%eb%b0%b0%ed%8f%ac-%ec%95%84%ed%82%a4/)
+- 회사: 메가존클라우드
+- 본문 요약: Microsoft가 MIT 라이선스로 공개한 Python 라이브러리 fabric-cicd를 분석한 글입니다. Fabric 워크스페이스를 DEV/PPE/PROD로 배포하려면 그동안 REST API 호출, 환경별 GUID·연결 정보 치환, 의존성 순서, 고아 항목 정리를 직접 구현해야 했습니다. fabric-cicd는 FabricWorkspace 객체와 선언적 parameter.yml로 이 과정을 표준화합니다. 동적 변수($items.*, $workspace.*), JSONPath 치환, 의존성 기반 일괄 배포를 지원하고, 30여 종의 Fabric 항목을 다룹니다.
+- 주목할 point: 매 배포마다 전체 배포를 하는 것이 기본 원칙입니다. DefaultAzureCredential 폴백이 사라져 token_credential을 반드시 넘겨야 합니다. 도입 전 체크리스트로는 CI 러너의 OIDC/Managed Identity 권한 확인, Private Link 환경의 FQDN 구성, unpublish_all_orphan_items 실행 시 Lakehouse·Warehouse 같은 상태 저장 리소스 보호, error.log 아티팩트 수집과 API retry-after 실측을 제시합니다. 단일 테넌트 제약도 고려해야 합니다.
+- keyword: #MicrosoftFabric #fabric-cicd #CICD #Python #GitOps #Azure
 
-## [계약이 만료되면 다운로드 버튼이 잠긴다](https://techblog.musinsa.com/%EA%B3%84%EC%95%BD%EC%9D%B4-%EB%A7%8C%EB%A3%8C%EB%90%98%EB%A9%B4-%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-%EB%B2%84%ED%8A%BC%EC%9D%B4-%EC%9E%A0%EA%B8%B4%EB%8B%A4-3fd810615487)
-- 회사: 무신사
-- 본문 요약: (원문 사이트(Medium) 접근이 차단(403)되어 원문 확인 불가 — velopers.kr 요약 기반) 에셋 파일은 Drive, 계약·만료 정보는 스프레드시트에 흩어져 있던 브랜드 에셋 관리를 MAS로 통합해 라이선스 리스크를 통제한 사례입니다. 등록 시 계약 기간·허용 국가를 메타데이터로 연결하고, 사용자 국가 권한과 에셋 허용 국가의 교집합으로 행 단위 가시성을 제어하며, 원본 Asset·제작 Guide·결과물 Deliverable의 양방향 관계를 추적합니다.
-- 주목할 point: 만료 30·7·1일 전 알림과 계약 종료 다음 날 다운로드 자동 차단, 만료 후 30일 유예·영구 허용 옵션으로 예외를 수용하고, 승인 요청·반려·다운로드·차단 시도까지 감사 이력을 남깁니다. 베리에이션은 원본 라이선스 교집합을 자동 상속하며, 탐색 화면에서 '승인 상태'와 '사용 가능 상태'를 분리 표시해 혼동을 줄였습니다.
-- keyword: #접근제어 #라이선스관리 #에셋관리 #감사로그 #UX
+## [Microsoft Research 외 — FREEHAND: 에이전트 하네스(Harness)의 지시 규칙을 제거해 벤더 코딩 에이전트를 절반 비용으로 능가하는 아키텍처](https://blog.megazone.io/2026/12/09/microsoft-research-%ec%99%b8-freehand-%ec%97%90%ec%9d%b4%ec%a0%84%ed%8a%b8-%ed%95%98%eb%84%a4%ec%8a%a4harness%ec%9d%98-%ec%a7%80%ec%8b%9c-%ea%b7%9c%ec%b9%99%ec%9d%84-%ec%a0%9c%ea%b1%b0/)
+- 회사: 메가존클라우드
+- 본문 요약: Microsoft Research와 공동 연구진이 리처드 서튼의 '쓴 교훈'을 에이전트 하네스에 적용한 논문 FREEHAND를 해설합니다. 기존 하네스는 긴 시스템 프롬프트, 수십 개의 도구 스키마, 고정 타임아웃, 임계치 기반 강제 압축을 일괄로 적용합니다. FREEHAND는 이렇게 하네스가 쥐고 있던 전략·실행·메모리 통제를 모델에 돌려줍니다. 남는 것은 약 200단어의 런타임 설명, 모델이 타임아웃을 직접 정하는 단일 bash 인터페이스, 모델이 직접 편집하는 transcript.json, 매 턴 비용·토큰·시간을 보여 주는 1줄 계량기뿐입니다.
+- 주목할 point: 5개 도메인 벤치마크와 3개 프론티어 모델군을 조합한 11개 설정 모두에서 각 모델의 퍼스트파티 하네스를 앞서면서 비용은 약 절반이었다는 결과입니다. 다만 사전 설정이 오히려 도움이 되는 저성능 모델에서는 결과가 역전될 수 있고, 단일 bash는 샌드박스 보안 위험이 있습니다. 그래서 컨테이너 격리, 외부 불변 감사 로그, API 비용 상한(서킷 브레이커)을 함께 검증하라고 권합니다.
+- keyword: #AI에이전트 #하네스 #코딩에이전트 #FREEHAND #컨텍스트관리 #LLM
 
-## [쏘카의 Live Activity 도입기](https://tech.socar.kr/mobile/2026/12/08/interactive-live-activity)
-- 회사: 쏘카
-- 본문 요약: iOS Live Activity로 세 가지 기능을 만들었습니다. 잠금 화면 스마트키 버튼(iOS 17, LiveActivityIntent), CarPlay 대시보드 표시(iOS 26, ActivityFamily), 서버 푸시 기반 배달 현황(iOS 17.2 push-to-start)입니다. LiveActivityIntent는 앱 프로세스에서 실행되므로 위젯 익스텐션은 화면만 그리고, 실제 제어는 앱을 백그라운드로 깨워 기존 차량 제어 SDK 로직을 그대로 재사용했습니다.
-- 주목할 point: push-to-start 토큰(타입당 하나, start용)과 Live Activity 토큰(인스턴스당 하나, update/end용)을 구분하고 앱은 토큰 스트림을 계속 관찰해 서버에 재등록만 합니다. 출시 8주차에 사용 가능 고객 83.7%가 써봤고 75.5%가 재사용, 차량 조작 시간 6.6초→0.6초(91% 단축), iOS 스마트키 조작의 41%가 잠금 화면에서 일어나며 하루 33,165회입니다. 모바일 개발자가 기획·서버·앱을 모두 맡은 PE 사례이기도 합니다.
-- keyword: #iOS #Swift #LiveActivity #ActivityKit #CarPlay #APNs
+## [[가이드] PQC 전환에 따른 웹 최적화 및 0-RTT 보안 설계: HTTP/3·QUIC](https://tech.ktcloud.com/entry/2026-12-ktcloud-pqc-quic-0rtt-security)
+- 회사: KT 클라우드
+- 본문 요약: Ubuntu 26.04/RHEL 10과 OpenSSL 3.5.0 LTS 환경에서 양자내성암호(PQC)를 도입할 때의 웹 최적화 가이드입니다. 이 OpenSSL 버전에는 하이브리드 키 교환(X25519MLKEM768)이 기본 활성화돼 있고, RHEL에서는 `update-crypto-policies --set DEFAULT:PQ`로 PQC 서브 정책을 강제할 수 있습니다. 문제는 PQC 공개키가 커지면서 TLS 핸드셰이크가 MTU를 넘어 패킷 분열이 생긴다는 점입니다. 가이드는 이를 HTTP/3(QUIC)로 완화하는 Nginx 구성을 설명합니다.
+- 주목할 point: 0-RTT는 재전송(replay) 공격에 취약합니다. 그래서 멱등한 요청에만 허용하고, 그 밖의 요청은 HTTP 425(Too Early)로 처리하는 기준을 제시합니다. 에지·CDN 계층의 보안 설계까지 함께 다룹니다.
+- keyword: #PQC #양자내성암호 #HTTP3 #QUIC #0RTT #TLS
+
+## [AWS Continuum을 활용한 AI 에이전트 기반 웹 애플리케이션 침투 테스트 시작하기](https://aws.amazon.com/ko/blogs/tech/getting-started-with-aws-continuum-penetration-testing/)
+- 회사: AWS
+- 본문 요약: 침투 테스트는 일정과 전문 인력이 필요해 보통 정해진 주기에 중요한 앱 위주로만 진행됩니다. AWS Continuum for penetration testing은 전문화된 AI 에이전트가 소스 코드와 문서로 앱의 맥락을 파악한 뒤, 여러 단계로 이어지는 공격 시나리오를 실행해 취약점을 찾고 검증·보고합니다. 글은 콘솔에서 에이전트 스페이스를 만들어 대상 도메인과 자원을 등록하는 단계부터, 전용 웹 앱에서 테스트를 생성·실행하고 조사 결과(finding)를 검토해 보고서를 만드는 단계까지 순서대로 안내합니다.
+- 주목할 point: 침투 테스트는 소유권 검증을 마친 도메인에만 실행할 수 있습니다. 최근 추가된 기능으로 비용 추정과 실행 일시 중지·재개가 있으며, 비용은 에이전트가 쓴 태스크 시간(task hour)으로 계산됩니다. 점검 대상이 어디에 있느냐에 따라 VPC 연결을 어떻게 구성하는지도 자세히 다룹니다.
+- keyword: #AWSContinuum #침투테스트 #AI에이전트 #보안 #VPC #취약점점검
+
+## [운영 DB야, 인사해. 오늘부터 같이 일할 ClickHouse야.](https://oliveyoung.tech/2026-12-09/clickhouse-olap-offload/)
+- 회사: 올리브영
+- 본문 요약: 상품 도메인의 주문·배송·정산 집계 쿼리가 운영 DB(Aurora MySQL)에서 서비스 요청과 함께 돌면서 통계 화면이 느렸고, 세일 기간에는 서비스에 영향을 줄까 봐 늘 신경을 써야 했습니다. 이를 해결하려고 OLTP는 Aurora에, 대량 집계·분석(OLAP)은 ClickHouse에 맡기도록 역할을 나누고, ClickPipes로 CDC 파이프라인을 구축해 운영에 적용한 과정입니다.
+- 주목할 point: PoC에서는 약 2억 건의 데이터를 인덱스 튜닝 없이 집계했을 때 Aurora(4 vCPU/32GB)는 1회에 약 36초가 걸렸고, ClickHouse Cloud(4 vCPU/16GB)는 동시 요청 10개를 계속 보내도 2초 안에 처리했습니다. 저자는 두 시험의 조건이 달라 수치를 그대로 비교할 수는 없다고 밝힙니다. 첫 이전 대상인 엑셀 다운로드에서는 응답 시간이 줄었고, 대량 조회가 Aurora를 거치지 않아 Aurora CPU가 평상시 수준을 유지했습니다.
+- keyword: #ClickHouse #OLAP #CDC #ClickPipes #AuroraMySQL #데이터파이프라인
+
+## [if(kakao)26 기술 발표를 숏츠 자동화로 만들며 배운 AI 편집과 검토의 경계](https://tech.kakao.com/posts/852)
+- 회사: 카카오
+- 본문 요약: if(kakao)26 기술 세션을 숏츠로 만드는 도구를 개발한 경험담입니다. 음성 인식으로 발언·단어의 시간 정보를, 문자 인식으로 장표 내용을 뽑고, 로컬 언어 모델이 맥락을 따져 후보 구간을 고릅니다. 이후 FFmpeg로 세로 영상을 만들고, 사람이 검토·수정한 뒤 비공개로 업로드합니다. 요청한 클립 수는 반드시 채울 목표가 아니어서, 앞뒤 발표를 안 본 사람도 이해할 수 있는 후보만 만듭니다.
+- 주목할 point: 실제로 겪은 사례에서 설계 원칙을 끌어냅니다. Kanana SLM 세션 클립에서는 말끝이 잘렸고, 다른 클립에서는 전사에 빠진 문장 때문에 약 1.6초 동안 자막이 비었습니다. 그래서 최종 MP4만 남기지 않고 원본 경로·선택 구간·자막·화면 구성을 편집 프로젝트로 보존해, 고칠 때 거기서 다시 시작하게 했습니다. 검토할 때는 처음과 마지막 발언을 따로 들었고, 업로드 뒤 실제 저장된 결과까지 확인했습니다. AI는 후보 찾기와 반복 편집을, 사람은 의미 보존과 최종 결과 확인을 맡았습니다.
+- keyword: #LLM #영상자동화 #숏츠 #FFmpeg #STT #ifkakao
+
+## [소프트웨이브 2026 참가 후기: monday.com 부스와 AI 세션 이야기](https://tech.osci.kr/softwave2026_monday-com/)
+- 회사: 오픈소스컨설팅
+- 본문 요약: 12월 2~4일 코엑스에서 열린 'AI x 소프트웨이브 2026'에서 오픈소스컨설팅이 monday.com 골드 파트너로 부스를 운영한 후기입니다. 부스에서는 sidekick·agents·vibe·workflows·notetaker 다섯 가지 AI 기능을 소개했고, 먼데이닷컴 한국 비즈니스 총괄의 'AI Work Platform' 세션도 정리했습니다. 현장 설문(유효 응답 20건)에서는 '부서 간 진행 상황 공유'와 '반복 업무 수작업'이 각각 40%로 가장 큰 고민이었습니다.
+- 주목할 point: 세션의 메시지는 "AI의 성과는 도입이 아니라 AI와 어떻게 일하느냐에서 결정된다"입니다. AI를 기술 프로젝트가 아닌 성과 관리 대상으로 보고, "AI가 주간 보고서를 작성한다"처럼 역할을 정한 뒤 작성 소요 시간·재작업률 같은 지표를 붙이라고 제안합니다. 업무 데이터를 한 플랫폼에 모으고, 단계마다 사람이 승인하는 human-in-the-loop 거버넌스로 에이전트를 연결하는 방식도 함께 소개합니다.
+- keyword: #컨퍼런스 #AI에이전트 #monday.com #업무자동화 #거버넌스 #소프트웨이브
