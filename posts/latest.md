@@ -1,81 +1,86 @@
-<!-- 이 파일은 posts/2026-12-11.md의 사본입니다. 자동 생성됨. -->
-# 2026-12-11 기술 블로그 모음
+<!-- 이 파일은 posts/2026-12-14.md의 사본입니다. 자동 생성됨. -->
+# 2026-12-14 기술 블로그 모음
 
-## [자체 멀티모달 기술을 하나로, 온디바이스 옴니모달 AI 모델 Kanana-2-o-1.3b 개발기](https://tech.kakao.com/posts/853)
-- 회사: 카카오
-- 본문 요약: 카카오 Multimodal Model Training팀이 텍스트·이미지·음성을 함께 이해하는 옴니모달 모델 Kanana-o를 기기 안에서 실행하도록 만든 1.3B 규모의 Kanana-2-o-1.3b 개발 과정을 소개합니다. 올해 공개한 자체 언어모델과 비전·오디오 인코더를 하나로 합쳤고, 멀티모달 학습 중 생기는 텍스트 성능 저하(지식 망각)와, 같은 질문을 글로 읽을 때와 음성으로 들을 때 정확도가 달라지는 모달리티 격차를 줄이는 데 집중했습니다. 발화가 끝나기 전에 받아쓰고 번역하는 스트리밍 기능과 경량화도 함께 다룹니다.
-- 주목할 point: 텍스트 리플레이만으로는 기반 언어모델과의 격차가 남아, 오프폴리시 지식 증류(offKD)와 교차 모달 온폴리시 증류(X-OPD)를 순서대로 적용했습니다. 0.48초 단위 블록으로 처리하는 스트리밍 받아쓰기·번역과 다화자 구분을 구현했고, 4비트 가중치 양자화(W4A16)로 통합 모델 메모리를 3.06GB에서 1.16GB 수준으로 줄이고 DFlash2 draft 모델로 생성 속도를 높였습니다. BF16·W4A16 체크포인트와 draft 모델을 Kanana Open 라이선스(상업적 이용 가능)로 허깅페이스에 공개했으며, 악용 우려가 있는 음성 생성 모듈은 공개에서 뺐습니다.
-- keyword: #온디바이스AI #옴니모달 #Kanana #지식증류 #양자화 #추측디코딩
+## [AI 산출물을 믿어도 되게 만드는 법 - 품질 게이트와 거버넌스 엔지니어링](https://tech.kakaopay.com/post/ai-output-trust-governance/)
+- 회사: 카카오페이
+- 본문 요약: 카카오페이 QA가 if(kakao)26에서 발표한 내용을 정리한 글로, "AI가 만든 산출물을 어디까지 믿을 수 있는가"라는 질문에 사람의 승인만 믿지 않고 막는 지점(게이트)과 확인 방법을 먼저 설계하는 접근을 다룹니다. AI 에이전트가 따르는 규칙과 에이전트 없이도 돌아가는 검사 코드를 묶은 하네스를 공개용 FH(Forge Harness)와 사내용 PMH(Pay Meta Harness)로 운영하며, 그 방법론을 논문(arXiv 프리프린트)으로 공개했습니다. 결제·송금처럼 되돌리기 어려운 도메인에서 AI 산출물을 쓰기 위한 '거버넌스 엔지니어링'의 구조와 운영 기록, 게이트를 화면 도구로 옮기는 다음 단계까지 다룹니다.
+- 주목할 point: 감시 도구가 없으면 개발자 94%가 AI 에이전트의 악의적 변경을 못 알아챘다는 외부 연구를 근거로 사람 승인 단계의 한계를 짚습니다. 같은 모델에서 구조화된 검토가 비구조화 프롬프트보다 재현율이 높게(느슨한 기준 62% 대 50%) 나왔지만, 석 달 뒤 재시험과 사전 등록 실험에서는 재현되지 않았다는 점과 표본이 작다는 한계를 숨기지 않고 함께 적었습니다. 게이트는 특정 도구 API가 아니라 산출물 파일만 읽어 판정하도록 설계했고, 사람의 승인은 되돌릴 수 없는 지점에만 남긴다는 원칙을 제시합니다.
+- keyword: #AI거버넌스 #품질게이트 #하네스 #QA #AI에이전트 #핀테크
 
-## [Amazon Bedrock Runtime과 Mantle의 차이와 선택 기준](https://aws.amazon.com/ko/blogs/tech/bedrock-runtime-mantle/)
+## [직방의 Amazon VPC Lattice 기반 IP 중복 VPC 간 DB 연결 구축 사례](https://aws.amazon.com/ko/blogs/tech/zigbang-vpc-lattice-overlapping-ip-vpc-db-connectivity/)
 - 회사: AWS
-- 본문 요약: Amazon Bedrock이 제공하는 두 엔드포인트 `bedrock-runtime`과 `bedrock-mantle`의 차이를 받는 API, 한쪽에만 있는 기능, 권한·할당량·관측, 모델과 리전 네 가지 기준으로 정리한 글입니다. Mantle은 2025년 12월 발표된 분산 추론 엔진의 이름이자 OpenAI 호환 엔드포인트의 이름인데, 두 엔드포인트는 같은 Mantle 엔진을 쓰고 같은 모델의 토큰 단가도 같습니다. `bedrock-runtime`은 InvokeModel·Converse와 OpenAI·Anthropic 호환 API를 받고 Guardrails·교차 리전 추론을, `bedrock-mantle`은 비동기 추론과 서버 측 도구 사용을 제공합니다.
-- 주목할 point: 신규 앱은 `bedrock-runtime`을 기본으로 하고, 웹 검색 외 서버 측 도구·비동기 추론·전용 모델이 필요할 때 `bedrock-mantle`을 쓰라는 결론입니다. 엔드포인트를 옮기면 base URL, 모델 값, IAM 액션, 할당량, 지표 네임스페이스, 프로젝트가 바뀌고, 요청·응답 형식과 단가는 그대로입니다. 서울 리전에는 `bedrock-mantle`이 없어 필요한 기능만 다른 리전으로 호출하는 구성을 권합니다. 직접 성능을 측정한 글이 아니라 2026년 12월 10일 기준 문서를 정리한 글입니다.
-- keyword: #AmazonBedrock #Mantle #OpenAI호환API #ResponsesAPI #엔드포인트 #AWS
+- 본문 요약: 직방이 서울 리전의 애플리케이션과 다른 AWS 계정·도쿄 리전의 Aurora MySQL을 사설로 연결한 사례입니다. 두 VPC가 같은 IP 대역(예: 172.31.0.0/16)을 쓰고 있어 VPC 피어링이나 주소 변환 없는 Transit Gateway 라우팅은 쓸 수 없었고, 기존 DB 호스트명 유지·Aurora 측 변경 없음·보안 그룹 단위 접근 허용이라는 제약도 있었습니다. 이를 VPC Lattice의 리소스 접근 기능(Resource Gateway, Resource Configuration, Service Network)으로 해결했습니다.
+- 주목할 point: VPC Lattice는 IP 라우팅 대신 관리형 엔드포인트(AWS 소유 129.224.0.0/17 대역)로 연결해 대역 중복의 영향을 받지 않습니다. 리전 간 연결은 서울·도쿄에 겹치지 않는 대역의 연결 전용 VPC를 두고 피어링한 뒤, 도쿄 쪽에 Service Network Endpoint(SNE)를, 서울 쪽에 도메인 이름 대상의 Resource Gateway를 두어 이었습니다. Private Hosted Zone으로 기존 DB 호스트명을 유지하고 보안 그룹으로 애플리케이션 단위 접근 제어를 유지했습니다.
+- keyword: #VPCLattice #AWS #Aurora #멀티리전 #IP중복 #네트워크
 
-## [동료들의 AI 활용 문턱을 낮추는 사람들: LINE AI Evangelist를 만나다](https://techblog.lycorp.co.jp/ko/line-ai-evangelists)
-- 회사: 라인
-- 본문 요약: LINE Plus의 AI 전환(AX)을 이끄는 사내 AI Evangelist 제도와 활동을 세 명(황건구, 이가영, 강동훈)과의 인터뷰로 소개합니다. 전사 기술 조직에서 뽑힌 20명은 근무 시간의 약 5~10%를 공식 업무로 배정받아 AI 활용 상담, 사례 공유, 워크숍 운영, 도구 조사를 합니다. "대신 요리해 주는 게 아니라 주방에 무엇이 있는지 알려 주는 역할"이라는 표현처럼, 동료가 스스로 AI에 맡길 부분을 깨닫게 돕는 데 초점을 둡니다.
-- 주목할 point: Evangelist의 핵심 역량으로 공통적으로 '소통'을 꼽았고, 도구를 권하기보다 상대의 구체적 어려움에서 출발해야 한다고 말합니다. AI가 무조건 동의하지 않도록 "내가 지적했다고 무조건 코드를 수정하지 마. 냉정하게 판단해" 같은 비판적 프롬프트를 쓰는 등 실전 팁도 공유했습니다. AI 활용을 퇴근 후 취미가 아닌 정식 업무로 인정한 제도 설계가 눈에 띕니다.
-- keyword: #AX #AI활용문화 #AIEvangelist #프롬프트 #조직문화 #LINEPlus
-
-## [Amazon Bedrock Managed Agents와 Codex Security로 Pull Request 보안 리뷰 자동화하기](https://aws.amazon.com/ko/blogs/tech/automating-security-reviews-with-amazon-bedrock-managed-agents-and-codex-security/)
+## [Amazon Aurora, Aurora DSQL, DynamoDB로 메시징 지연 검증하기](https://aws.amazon.com/ko/blogs/tech/validating-messaging-latency-with-amazon-dynamodb-and-aurora-dsql/)
 - 회사: AWS
-- 본문 요약: PR이 열리거나 갱신될 때마다 OpenAI의 보안 리뷰 도구 Codex Security로 변경분을 검토하고 결과를 PR 코멘트와 체크로 남기는 데모를 소개합니다. Amazon Bedrock Managed Agents(BMA, 프리뷰)가 Codex 실행 엔진을 AWS에서 돌리며 Bedrock의 OpenAI 모델을 호출하고, 명령 실행과 파일 작업은 세션마다 배정되는 AgentCore Runtime microVM에서 처리합니다. 그래서 OpenAI API 키 없이 AWS 계정 안에서 리뷰가 돌아갑니다.
-- 주목할 point: CI 러너는 GitHub OIDC로 받은 1시간짜리 IAM 역할 하나만 갖고, 소스를 git bundle로 S3에 올립니다. AgentCore의 VM에는 GitHub 토큰도 S3 권한도 없이 소스 읽기·결과 쓰기·상태 쓰기만 허용하는 서명된 URL 세 개만 주어, PR 코드가 에이전트를 속여도 할 수 있는 일을 제한했습니다. 호출기는 결과가 요청한 커밋을 끝까지 스캔한 것인지 검증한 뒤 PR에 반영하고, 역할 수임 기록은 CloudTrail에 남습니다. BMA 프리뷰는 us-east-1/2, us-west-2에서만 동작합니다.
-- keyword: #보안리뷰 #CodexSecurity #BedrockManagedAgents #AgentCore #OIDC #GitHubActions
+- 본문 요약: 어떤 DB가 더 빠른지 가리는 비교가 아니라, 메시지 발송 시스템에서 지연 원인을 좁혀 간 진단 사례입니다. 같은 메시지 업무를 동기식 4개(Aurora PostgreSQL·MySQL·DSQL·DynamoDB)와 비동기식 2개(Aurora DSQL·DynamoDB) 구성으로 서울 리전에서 초당 5천~2만 건 부하로 측정하며, '접수 응답(HTTP 200) 지연'과 '처리 완료(상태 갱신 3회 끝) 지연'을 분리해 해석해야 한다고 설명합니다.
+- 주목할 point: 1만 TPS에서 SQL 네 구성의 접수 응답 p99는 34~112ms였지만 처리 완료 p99는 9~48초까지 밀렸고, DynamoDB 두 구성은 1.5만 TPS에서도 완료 p99가 1초 미만이었습니다. 측정 도구 쪽 문제(JDK 내장 HTTP 서버의 단일 selector 스레드, 가상 스레드 pinning 가능성, ALB 유휴 시간 불일치)도 지연을 만들 수 있어 DB 비교 전에 측정 경로부터 점검하라고 강조합니다. DB별 준비 용량이 달랐고 장애 복구·장시간 운영 등은 측정하지 않았다는 한계를 명시합니다.
+- keyword: #AuroraDSQL #DynamoDB #지연측정 #부하테스트 #비동기처리 #MSK
 
-## [헤럴드경제의 AI 뉴스룸 혁신: AWS, SmileShark와 함께 한 73년 언론사의 AX 도전기](https://aws.amazon.com/ko/blogs/tech/herald-ai-newsroom-transformation-with-amazon-bedrock/)
-- 회사: AWS (헤럴드 사례)
-- 본문 요약: 헤럴드경제·코리아헤럴드를 발행하는 헤럴드가 AWS Newsroom Jumpstart 프로그램으로 AWS·SmileShark와 함께 두 서비스를 만든 사례입니다. 상반기에는 헤럴드경제 한국어 기사를 코리아헤럴드 스타일의 영문 기사로 옮기는 번역 서비스를 Amazon Bedrock 멀티 에이전트 파이프라인으로 만들어 기존 CMS에 번역 버튼으로 붙였습니다. 하반기에는 속보 신호에서 취재 소재를 찾고 사내 기사와 공공 데이터로 초안 작성을 돕는 Heraldraft를 만들었습니다.
-- 주목할 point: 번역 파이프라인은 수집 → 전처리 → Bedrock 번역 → 규칙 검사와 LLM-as-a-Judge 검증 → 자동 교정과 Slack 휴먼 리뷰 → 재조립·발행 순서로 구성됩니다. Heraldraft는 자체 UI와 함께 MCP 서버로도 제공돼, 기자가 Claude Desktop·ChatGPT·Amazon Quick Desktop 등 쓰던 도구에서 바로 기능을 호출하고 결과를 CMS에 등록할 수 있습니다. "개인의 AI 사용 확대가 아니라 편집국의 지식과 규칙을 AI에 넣고 업무 흐름 안에서 동작하게 한다"는 방향 설정이 핵심입니다.
-- keyword: #생성형AI #AmazonBedrock #MCP #LLMasJudge #번역 #미디어AX
+## [AWS re:Invent 2026 참가 후기](https://www.postype.com/@team/post/23832414)
+- 회사: 포스타입
+- 본문 요약: 포스타입 백엔드 엔지니어가 MSP 파트너의 초청으로 라스베이거스에서 열린 AWS re:Invent 2026(11/30~12/4)에 참가한 후기입니다. LMI(Lambda Managed Instances) 소개 세션, Amazon Bedrock 비용 최적화 세션, Developer Keynote 등 AWS 서비스 활용 팁과 'AI 에이전트 시대에 개발자는 무엇을 해야 하나'를 다룬 세션들을 정리하고, 행사 현장과 여행 이야기도 함께 담았습니다.
+- 주목할 point: LMI는 EC2 위에서 도는 Lambda로, 인스턴스가 감당하는 범위에서는 요청이 늘어도 추가 과금이 없어 쿠버네티스의 대안이 될 수 있다는 의견을 소개합니다. Bedrock 비용 최적화 팁으로 글로벌 엔드포인트 활용, 토큰 단가보다 총 토큰 사용량을 보는 '피자 이론', 읽기 비중을 확인한 캐싱, 프롬프트 복잡도에 따른 모델 라우팅을 정리했습니다. 키노트의 '소프트웨어 팩토리'와 '프론티어 엔지니어링' 키워드를 바탕으로, AI가 코드 리뷰와 작성을 맡고 개발자는 에이전트를 관리·책임지는 방향으로 바뀌고 있는 팀의 변화를 돌아봅니다.
+- keyword: #reInvent #AWS #LambdaManagedInstances #Bedrock #비용최적화 #컨퍼런스
 
-
-## [AI 에이전트로 AWS 운영 질문에 답하기 – 2부:Amazon Bedrock AgentCore로 운영 가시성 높이기](https://aws.amazon.com/ko/blogs/tech/awsops-chapter2/)
+## [AWS 환경에서 Physical AI 모델 구축하기 – (3) 시뮬레이션](https://aws.amazon.com/ko/blogs/tech/physical-ai-model-simulation/)
 - 회사: AWS
-- 본문 요약: 1부에서 AgentCore Runtime·Gateway와 Lambda로 운영 질문을 실제 조회에 연결한 AWSops 샘플을 확장한 글입니다. 반복 탐색할 AWS 구성 정보를 15분마다 Steampipe와 AWS 조회로 수집해 Aurora 인벤토리에 저장하고, 리소스 관계를 `topology_nodes`·`topology_edges` 테이블의 관계 그래프로 만들어 요청 흐름·인프라 배치·네트워크 토폴로지·서비스 맵 화면으로 보여 줍니다. Prometheus·Loki·Tempo·ClickHouse·Datadog 등 외부 관측 소스도 같은 서비스·기간 기준으로 읽어 분석에 씁니다.
-- 주목할 point: 그래프를 "영향 후보를 좁히는 출발점"으로 보고, 수집 상태와 한도를 함께 저장해 수집 실패와 0건, 잘린 결과(ClickHouse 기본 100행·최대 1,000행)를 구분하도록 설계했습니다. Transit Gateway·VPC 피어링 연결은 구성상 연결일 뿐 도달성 검증이 아니라고 명시합니다. 정기 진단은 AgentCore와 분리해 워커에서 실행하며, 운영 적용은 실제 질문 하나를 골라 대상·기간·성공 기준을 정하고 기존 방식과 비교하는 데서 시작하라고 권합니다.
-- keyword: #AgentCore #AIOps #관측가능성 #토폴로지 #Aurora #운영자동화
+- 본문 요약: 4부작 Physical AI 시리즈의 3부로, 로봇 정책 모델 개발에서 시뮬레이션이 맡는 네 가지 역할(병렬 강화학습 환경, 합성 데이터 생성, closed-loop 평가, 배포 전 검증)과 시뮬레이터의 구성을 설명합니다. 물리 엔진과 렌더러로 계산하는 물리 시뮬레이터와 학습된 world model로 다음 장면을 생성하는 world model 시뮬레이터를 비교하고, 시뮬레이션과 현실의 차이(sim-to-real, real-to-sim)를 줄이는 방법과 AWS에서 목적별로 시뮬레이션 환경을 구성하는 방법을 소개합니다.
+- 주목할 point: Isaac Lab 3.0부터 물리 엔진(Newton, MuJoCo 등)과 렌더러를 따로 고를 수 있어, 카메라 영상이 필요 없으면 레이 트레이싱 하드웨어 없는 GPU에서도 실행할 수 있습니다. 시뮬레이터 제품보다 시뮬레이션에 맡길 역할을 먼저 정해야 GPU 종류와 실행 방식이 결정된다고 강조합니다. 대규모 평가는 AWS Batch 배열 작업(최대 1만 개 복제)으로 체크포인트×조건 조합을 병렬 실행하고, 화면 확인은 Amazon DCV로 하는 구성을 제시합니다.
+- keyword: #PhysicalAI #시뮬레이션 #IsaacLab #WorldModel #강화학습 #로보틱스
 
-## [AWS에서 vLLM을 실행하는 플랫폼 여섯 가지와 선택 기준](https://aws.amazon.com/ko/blogs/tech/aws-vllm-platform/)
+## [삼성전자 영상디스플레이 사업부의 AI-DLC로 만드는 Amazon Bedrock AgentCore 기반 멀티 계정 통합 대시보드](https://aws.amazon.com/ko/blogs/tech/how-to-build-multi-account-dashboard-with-amazon-bedrock-agentcore/)
 - 회사: AWS
-- 본문 요약: 오픈 웨이트 모델을 vLLM으로 서빙할 때 고를 수 있는 EC2, ECS, EKS, Lambda(2026년 11월 추가된 GPU 함수), SageMaker AI, SageMaker HyperPod 여섯 플랫폼을 비교합니다. 여섯 곳 모두 같은 vLLM 엔진(AWS DLC 이미지)과 OpenAI 호환 API를 쓰고, 차이는 누가 GPU 노드와 엔드포인트를 운영하는지, 요청이 어떻게 들어오는지, 어떻게 확장되는지, 무엇에 과금되는지 네 가지라고 정리합니다. 기준점으로 Amazon Bedrock도 함께 놓았습니다.
-- 주목할 point: AWS가 맡는 범위는 EC2가 가장 좁고 Lambda와 SageMaker AI가 가장 넓습니다. ECS, EKS, Lambda, SageMaker AI, HyperPod는 0까지 줄일 수 있지만 다시 올라오는 데 분 단위가 걸리고, Lambda도 고객 계정의 EC2에서 돌기 때문에 최소 실행 환경을 1 이상으로 두면 유휴 시간에도 과금됩니다. Bedrock으로 충분한지 먼저 보고, 직접 서빙이 필요하면 AWS가 가장 많이 운영해 주는 플랫폼부터 검토하라고 권합니다. 직접 배포해 성능을 잰 글이 아니라 2026년 12월 7일 기준 문서 비교입니다.
-- keyword: #vLLM #LLM서빙 #GPU #Lambda #SageMaker #EKS
+- 본문 요약: 삼성전자 영상디스플레이(VD) 사업부가 수백 개 AWS 계정의 거버넌스 위반, 비용, 비용 절감 기회, 지원 종료(EOS)·메인터넌스 공지를 Cloud Portal 한 화면에서 보도록 만든 통합 대시보드 사례입니다. 별도 수집 파이프라인 없이 AWS Config Aggregator, AWS Health(Organizational View), Cost Explorer, Cost Optimization Hub의 원천 데이터를 직접 조회하고, 자연어로 질문하는 AI 챗봇과 AI 종합진단도 붙였습니다.
+- 주목할 point: 부서→과제→계정 계층의 권한 범위를 서버에서 토큰 기반으로 계산해 대시보드와 AI 챗봇 답변에 똑같이 적용했습니다. 도메인별 백엔드(거버넌스·비용·Health·비용 최적화)를 Amazon Bedrock AgentCore Runtime에 컨테이너로 배포해 서버리스로 운영하고, API Gateway와 BFF Lambda·Lambda Authorizer를 거쳐 호출하도록 구성했습니다. AI-DLC 방식으로 문서화와 후속 개발을 진행한 과정도 함께 설명합니다.
+- keyword: #BedrockAgentCore #멀티계정 #클라우드거버넌스 #FinOps #AIDLC #대시보드
 
-## [상담 대화가 쌓이면 AI도 똑똑해질까?](https://tech.channel.io/kr/articles/1bfbd426)
-- 회사: 채널톡
-- 본문 요약: 채널톡 AI 상담 에이전트 ALF가 고객사 지식 문서를 상담 대화로 계속 갱신하게 하는 기능 Suggest의 설계기입니다. RAG가 지식을 쌓지 않는다는 한계에서 출발해 Karpathy의 LLM Wiki 아이디어(Raw Sources·Wiki·Schema, Ingest·Query·Lint)를 상담 도메인에 맞췄습니다. 상담사가 답한 대화를 원본으로 삼아 문서에 없던 gap을 뽑고, 기존 문서 수정안이나 새 아티클 제안을 만듭니다. 2026년 3월 시작해 7월 전체 채널에 출시했습니다.
-- 주목할 point: 아티클은 곧바로 고객 응답이 되므로 LLM은 분석·초안까지만 하고 반영은 운영자가 블록 단위 diff를 승인하도록 두 단계 Ingest를 제품 구조로 굳혔습니다. 문서 매칭은 벡터 검색 대신 제목으로 후보를 넉넉히 고른 뒤 본문으로 엄격히 검증하는 LLM 2-pass 방식이고, 파이프라인은 Dagster로 나눴습니다. 개인정보·일회성 조치·이미 문서화된 내용 등을 거르는 Quality Filter와, 원본 문서가 그 사이 수정됐는지 감지하는 충돌 방지도 있습니다. 출시 후 제안 채택률 83%, 2개월 만에 도입 고객사의 약 40%가 사용 중입니다.
-- keyword: #LLM #RAG #LLMWiki #지식베이스 #HumanInTheLoop #Dagster
+## [실사 느낌 광고 영상 제작을 위한 harness MCP 기반 프롬프팅](https://d2.naver.com/helloworld/3951194)
+- 회사: 네이버 D2
+- 본문 요약: 네이버 사내 기술 교류 행사 NAVER Engineering Day 10th에서 발표된 세션을 공개한 글입니다. 실사에 가까운 AI 인물을 만들고 이를 이용해 광고 이미지와 긴 영상을 만드는 데 필요한 프롬프트 작성 방법을 공유하며, 실사 같은 AI 사진, MCP Registry, 시각적인 프롬프팅, 광고 이미지, 영상 만들기(K-pop 댄스 쇼츠) 순서로 진행됩니다.
+- 주목할 point: 본문은 발표 개요와 목차 중심이며 상세 내용은 발표 영상·자료로 제공됩니다. harness MCP와 MCP Registry를 활용한 시각적 프롬프팅으로 이미지 생성부터 긴 영상 제작까지 이어지는 흐름을 다루며, AI로 이미지·영상을 만드는 데 관심 있는 사람과 MCP 활용법이 궁금한 사람을 대상으로 합니다.
+- keyword: #MCP #프롬프팅 #생성형AI #영상생성 #NAVEREngineeringDay
 
-## [VoiceALF E2E 벤치마크 구축기](https://tech.channel.io/kr/articles/29e36f7a)
-- 회사: 채널톡
-- 본문 요약: 채널톡 음성 상담 에이전트 VoiceALF가 실제 전화 상담을 얼마나 잘 해내는지 재기 위해 만든 한국어 음성 상담 벤치마크 τ-VALF를 소개합니다. Sierra의 τ-Voice(텍스트 업무 과제를 음성으로 확장해 최종 DB 상태로 채점)를 참고했지만, 영어·고정 도메인·가상 시계 방식을 그대로 쓸 수 없어 한국어, VoiceALF 시스템 전체, 실제 SIP 통화 기반으로 새로 구성했습니다.
-- 주목할 point: 고객 시뮬레이터가 SIP로 실제 전화를 걸고, VoiceALF는 운영과 같은 규칙·지식·Task로 상담하며 도구 호출은 고객사별 mock API/DB로 연결됩니다. 가상 시계 대신 필요한 지점에서만 턴 타이머를 멈추는 "제한된 pause"를 쓰고, pause를 뺀 타임라인으로 실제 체감 지연을 측정합니다. 합성 고객사 8곳(Easy 5, Hard 3)에 108문제(GENERAL·RAG·TASK·ESCALATION), Nemotron-Personas-Korea 기반 19–86세 페르소나를 썼고, 업무는 최종 DB 상태로, 대화 품질은 통화 기록으로 따로 채점합니다. 구체적 점수는 내부 지침상 공개하지 않았습니다.
-- keyword: #VoiceAgent #벤치마크 #STT #SIP #LLM평가 #음성상담
+## [Improving the Reliability of Karrot’s Inbound Traffic: Troubleshooting Timeouts Across HAProxy →…](https://medium.com/daangn/improving-the-reliability-of-karrots-inbound-traffic-troubleshooting-timeouts-across-haproxy-31b360e38489)
+- 회사: 당근마켓
+- 본문 요약: 아래 한국어 글의 영문판으로, HAProxy → NLB → Istio Ingress Gateway 경로의 gRPC 요청에서 발생한 두 종류의 타임아웃(특정 호출 Pod에 고착되는 장기 타임아웃, 60초 뒤 504로 끝나는 간헐적 타임아웃)을 분리해 분석한 글입니다. (원문 접근이 차단되어 velopers 요약을 바탕으로 작성했습니다. 원문 확인 불가)
+- 주목할 point: 여러 NLB 대상 그룹의 client IP preservation과 동일 Pod·포트 수렴으로 TCP 4-tuple 충돌이 생기고, Linux challenge ACK와 RST 처리로 기존 장수명 gRPC 연결이 Pod 쪽에서만 끊기는 흐름을 원인으로 찾았습니다. 4개 대상 그룹 중 3개의 client IP preservation을 끄고 HAProxy max-reuse를 적용해 gRPC 경로 HAProxy 5xx를 약 99% 줄였으며, cross-zone load balancing을 켜면 다른 AZ 경로까지 같은 Pod로 모일 수 있다는 제약도 짚습니다.
+- keyword: #HAProxy #NLB #Istio #gRPC #트러블슈팅 #SRE
 
-## [Forge 앱 E2E 테스트 자동화: 간단한 게시판 앱으로 Playwright 적용하기](https://tech.osci.kr/forge-app-e2e-test-playwright/)
-- 회사: 오픈소스컨설팅
-- 본문 요약: Atlassian Forge로 만든 Jira 앱을 배포할 때마다 화면을 일일이 눌러 확인하던 작업을 Playwright E2E 테스트로 자동화한 실습 글입니다. Jira 앱 메뉴에서 열리는 `jira:globalPage` 모듈에 Custom UI(React, Atlaskit)로 게시판을 만들고 Forge KVS에 글을 저장한 뒤, 배포된 앱을 실제 브라우저에서 검증하는 테스트를 작성합니다. 마지막으로 Bitbucket Pipelines에 연결해 main push(또는 `npm run release` 한 번)로 빌드 → 배포 → 테스트가 이어지게 했습니다.
-- 주목할 point: Custom UI 화면은 Jira 페이지 안의 iframe으로 뜨기 때문에 테스트 코드에서 이를 고려해야 한다는 점을 미리 짚습니다. 2단계 인증이 켜진 계정은 자동 로그인이 막히므로 개발 사이트 전용 테스트 계정을 권하고, 테스트 작성이 어렵다면 Playwright codegen으로 "글 쓰고 새로고침해도 남아 있는지" 같은 간단한 시나리오부터 시작하라고 조언합니다.
-- keyword: #Playwright #E2E테스트 #AtlassianForge #Jira #BitbucketPipelines #CI
+## [당근의 Inbound Traffic 안정성 향상기: HAProxy → NLB → Istio Ingress Gateway 구간의 타임아웃 트러블슈팅](https://medium.com/daangn/%EB%8B%B9%EA%B7%BC%EC%9D%98-inbound-traffic-%EC%95%88%EC%A0%95%EC%84%B1-%ED%96%A5%EC%83%81%EA%B8%B0-haproxy-nlb-istio-ingress-gateway-%EA%B5%AC%EA%B0%84%EC%9D%98-%ED%83%80%EC%9E%84%EC%95%84%EC%9B%83-%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85-ca60c01af1f1)
+- 회사: 당근마켓
+- 본문 요약: HAProxy → NLB → Istio Ingress Gateway 구간에서 발생한 두 종류의 gRPC 타임아웃을 로그와 패킷 흐름으로 분리 분석한 트러블슈팅 기록입니다. 이슈 1은 ACK만 반환되고 응답 데이터가 돌아오지 않는 재사용 커넥션 패턴, 이슈 2는 여러 NLB 경로가 동일 pod:8080으로 수렴하며 client IP preservation 때문에 생긴 4-tuple 충돌이었습니다. (원문 접근이 차단되어 velopers 요약을 바탕으로 작성했습니다. 원문 확인 불가)
+- 주목할 point: 동일 4-tuple SYN에 대한 Linux challenge ACK와 RST가 기존 장수명 gRPC 커넥션을 끊는 원리를 밝혔습니다. 4개 target group 중 3개의 client IP preservation을 비활성화하고 HAProxy max-reuse로 문제 커넥션을 주기적으로 교체해 gRPC 경로 HAProxy 5xx를 약 99% 줄였습니다. Istio access log에 downstream_remote_disconnect 조건을 추가해 HAProxy 로그와 대조했고, 이슈 1은 드물게 남아 근본 원인 조사를 이어가고 있습니다.
+- keyword: #HAProxy #NLB #Istio #gRPC #TCP #트러블슈팅
 
-## [AI를 만드는 회사는 AI를 어떻게 쓸까? | 파수 AI 사내 공유 게시판 이야기](https://medium.com/@fasoo.marcom/ai%EB%A5%BC-%EB%A7%8C%EB%93%9C%EB%8A%94-%ED%9A%8C%EC%82%AC%EB%8A%94-ai%EB%A5%BC-%EC%96%B4%EB%96%BB%EA%B2%8C-%EC%93%B8%EA%B9%8C-%ED%8C%8C%EC%88%98-ai-%EC%82%AC%EB%82%B4-%EA%B3%B5%EC%9C%A0-%EA%B2%8C%EC%8B%9C%ED%8C%90-%EC%9D%B4%EC%95%BC%EA%B8%B0-65db70ba6f62)
-- 회사: 파수 AI
-- 본문 요약: (원문 사이트(Medium)가 403을 반환해 원문 확인 불가 — velopers 요약 기반) 사내 AI 활용 게시판과 사용 규정으로 안전한 생성형 AI 활용 문화를 만든 사례를 소개한 글입니다. 명세 우선 개발, AI 리뷰, 슬롭스쿼팅 대응 체크리스트를 공유했습니다.
-- 주목할 point: 원문 확인 불가로 세부 내용은 확인하지 못했습니다. 요약 기준으로는 AI가 지어낸 패키지 이름을 노린 공격(슬롭스쿼팅)에 대한 체크리스트를 사내 규정에 포함했다는 점이 눈에 띕니다.
-- keyword: #생성형AI #AI활용문화 #사내규정 #슬롭스쿼팅 #AI리뷰
+## [ML 서빙, 모델만 완성하면 될까요?: 모델을 서비스하기 위해 DeciML이 풀어 온 문제들](https://techblog.musinsa.com/ml-%EC%84%9C%EB%B9%99-%EB%AA%A8%EB%8D%B8%EB%A7%8C-%EC%99%84%EC%84%B1%ED%95%98%EB%A9%B4-%EB%90%A0%EA%B9%8C%EC%9A%94-%EB%AA%A8%EB%8D%B8%EC%9D%84-%EC%84%9C%EB%B9%84%EC%8A%A4%ED%95%98%EA%B8%B0-%EC%9C%84%ED%95%B4-deciml%EC%9D%B4-%ED%92%80%EC%96%B4-%EC%98%A8-%EB%AC%B8%EC%A0%9C%EB%93%A4-506638f94e6f)
+- 회사: 무신사
+- 본문 요약: 무신사 ML 서빙 플랫폼 DeciML이 실시간 API·배치 잡·비동기 워커로 결과가 필요한 시점과 전달 방식을 구분해 ML 서빙과 운영 기준을 플랫폼화한 과정을 소개합니다. Kubernetes·FastAPI 기반 서빙 유닛과 공통 운영 기능, Decision API 단일 호출 경로, 모델·피처 스냅샷·전처리 메타데이터를 묶은 불변 모델 아티팩트와 블루-그린 배포를 다룹니다. (원문 접근이 차단되어 velopers 요약을 바탕으로 작성했습니다. 원문 확인 불가)
+- 주목할 point: 짧은 단일 노드 배치 전처리에 Spark 대신 DuckDB를 써서 96초(Spark 493초)로 줄이고 실행당 추산 비용을 약 78% 절감했습니다. 부하 판단은 요청량 대신 이용률·대기 비율·거절/실패 비율·CPU 사용률로 통일하고, 컨테이너당 단일 Uvicorn 워커와 파드 복제로 확장을 단순화했습니다. LMDB·NumPy mmap으로 메모리를 줄이는 대신 p99 조회 지연이 늘어나는 교환 관계와, 모델 학습 시점과 외부 피처 갱신 주기 차이에 따른 버전 호환성 관리 같은 주의점도 정리했습니다.
+- keyword: #MLOps #모델서빙 #DuckDB #Kubernetes #FastAPI #피처관리
 
-## [대용량 사진·영상, 아직도 메신저로 보내고 계신가요?](https://techblog.ahnlabcloudmate.com/blog-drive-secure-file-sharing/)
-- 회사: 클라우드메이트
-- 본문 요약: 유치원·어린이집처럼 고화질 사진·영상을 외부(학부모)에 자주 보내야 하는 곳을 위한 네이버웍스 드라이브 활용 가이드입니다. 메신저 전송 시 화질 저하, 링크 유출 우려, 무료 클라우드 용량 부족, 수신 여부 일일이 확인 같은 문제를 짚고, 웨딩 스튜디오·영상 프로덕션·병원·인테리어 사무소 등에도 같은 방식이 맞는다고 설명합니다.
-- 주목할 point: 공유 링크에 '보안 OTP'를 켜면 받는 사람이 회원가입 없이 메일 주소를 입력하고 그 메일로 온 인증번호(5분 유효)를 넣어야 파일이 열립니다. 링크 유효기간을 함께 설정해 정한 기간만 열리게 하고, 활동 기록과 링크 히스토리로 누가 언제 접속·다운로드했는지 확인해 분쟁 예방 근거로 삼을 수 있습니다. 기술 심화보다는 제품 활용 안내 성격의 글입니다.
-- keyword: #네이버웍스 #파일공유 #보안 #OTP #개인정보 #cloud
+## [Kiro Agent + GitHub 이슈로 만든 보안 취약점 자동 조치](https://blog.megazone.io/2026/12/14/kiro-agent-github-%ec%9d%b4%ec%8a%88%eb%a1%9c-%eb%a7%8c%eb%93%a0-%eb%b3%b4%ec%95%88-%ec%b7%a8%ec%95%bd%ec%a0%90-%ec%9e%90%eb%8f%99-%ec%a1%b0%ec%b9%98/)
+- 회사: 메가존클라우드
+- 본문 요약: 패치 버전이 아직 없는 취약점은 담당자가 권고문과 코드를 직접 대조해야 해서 대부분 '미확인'으로 남던 문제를, AI 개발 에이전트 Kiro Agent에게 맡겨 해결한 사례입니다. 매일 점검(pip-audit, npm audit, ECR 이미지 스캔)이 찾은 취약점을 GitHub 이슈로 만들면, Kiro가 우리 코드에서 취약한 함수까지 가는 호출 경로를 조사해 '사용함/사용 안 함/애매함'으로 판정하고, 쓰는 곳이 있으면 서비스 동작을 바꾸지 않는 우회 수정 PR을 올립니다.
+- 주목할 point: 판정 요청 77건 중 70건이 자동 종료되고 사람이 결정한 애매한 건은 4건, 머지된 수정 PR은 7건이었습니다. Kiro를 API로 부르지 않고 GitHub 이슈·라벨과 감시 잡 하나로만 연동했으며, 같은 이슈에서 세션이 이어지는 특성 때문에 판정 이슈와 수정 이슈를 분리했습니다. 동시 작업 2건 제한, 처리 전 kiro 라벨 제거, 샌드박스를 레포 접근만 허용해 빌드·테스트는 PR CI에서 돌리는 등 운영 노하우도 공유합니다.
+- keyword: #KiroAgent #AI에이전트 #취약점관리 #GitHub #DevSecOps #자동화
 
-## [컴업 2026에 등장한 어피닛… 인도의 위상이 더 커졌습니다](https://blog.afinit.com/컴업-2026에-등장한-어피닛-인도의-위상이-더-커졌습니다-436983)
-- 회사: 밸런스히어로(어피닛)
-- 본문 요약: 55개국, 460여 개 기업·기관이 참여한 컴업(COMEUP) 2026 현장 후기입니다. 전시장 입구에 인도관이 크게 자리 잡을 만큼 인도 시장의 위상이 커졌다고 전하고, 메인 무대 Future Talk 세션 '인도에서 증명하고 세계로: AI로 다시 쓰는 금융의 공식'에서 이철원 대표가 인도 금융 플랫폼 트루밸런스와 자체 대안신용평가시스템(ACS)을 소개한 내용을 정리했습니다.
-- 주목할 point: 전통 금융 이력이 없는 인도 사용자를 위해, 동의받은 스마트폰 활동 데이터를 AI·NLP로 분석해 신용을 산출하고, 대출 승인 예측·맞춤 상품 추천·리스크 관리에도 AI를 넣고 있다고 밝혔습니다. 인도에서 검증한 모델을 베트남·인도네시아 등 다른 신흥국으로 넓히는 중이며, 함께 나온 BASIC Home Loan CEO는 주마다 언어·세제가 다른 인도 시장의 마이크로 현지화를 강조했습니다. 기술 상세보다는 행사·사업 소개 글입니다.
-- keyword: #컴업2026 #대안신용평가 #핀테크 #금융포용 #인도 #NLP
+## [AWS CloudTrail과 GuardDuty 정리](https://blog.megazone.io/2026/12/14/aws-cloudtrail%ea%b3%bc-guardduty-%ec%a0%95%eb%a6%ac/)
+- 회사: 메가존클라우드
+- 본문 요약: AWS 계정 보안의 기본인 '누가 무엇을 했는지 남기기(CloudTrail)'와 '이상 징후 알아채기(GuardDuty)'의 역할과 설정 방법을 정리한 글입니다. CloudTrail의 이벤트 기록·트레일·CloudTrail Lake 차이, GuardDuty의 기본 데이터 소스와 보호 플랜, 콘솔·CLI·Terraform별 활성화 방법과 S3 버킷 정책·KMS·로그 파일 검증 같은 보안 모범 사례를 다룹니다.
+- 주목할 point: GuardDuty는 CloudTrail 관리 이벤트를 자체 스트림으로 받아 트레일이 없어도 동작하지만, 몇 달 전 기록을 조사하려면 트레일이 필요합니다. CloudTrail Lake는 2026-05-31부터 신규 고객이 쓸 수 없고, 콘솔로 만든 트레일은 항상 다중 리전·즉시 로깅인 반면 CLI는 단일 리전 기본에 start-logging을 따로 실행해야 한다는 차이를 짚습니다. AI Protection은 기본 활성화 목록에 없어 따로 켜야 하며, ECS Fargate Runtime Monitoring의 사이드카 메모리 한도와 프라이빗 서브넷 ECR 엔드포인트 필요 같은 제약도 정리했습니다.
+- keyword: #CloudTrail #GuardDuty #AWS보안 #위협탐지 #Terraform #감사로그
+
+## [Gemini Enterprise에서 A2UI가 실제로 동작하는지 검증했습니다](https://blog.megazone.io/2026/12/14/a2ui-gemini-enterprise-test/)
+- 회사: 메가존클라우드
+- 본문 요약: 에이전트가 텍스트 대신 폼·카드·버튼 같은 화면으로 답하게 하는 오픈소스 A2UI(Agent-to-User Interface)가 Gemini Enterprise(GE)에서 실제로 동작하는지 검증한 글입니다. 같은 업무 에이전트를 텍스트판과 A2UI판으로 만들어 출장 신청, 비용 조회, 회의실 예약, 자유 질문 네 업무에서 비교했고, 에이전트는 Cloud Run에 배포하고 GE에는 에이전트 카드로 등록했습니다.
+- 주목할 point: GE는 A2UI v0.9 화면과 버튼 왕복을 지원했고, 값을 입력하거나 고르는 업무에서 사용자 입력 횟수가 확실히 줄었습니다. A2UI판은 LLM 호출과 업무 도구는 그대로 두고 환경 변수(UI_MODE)로 화면 응답 계층만 덧붙인 구조라 기존 텍스트 챗봇에도 도입할 수 있다고 봅니다. 버튼 처리는 LLM을 거치지 않고 코드로 검증하며, 버전 호환성과 OAuth·세션 운영, A2UI 미지원 클라이언트용 텍스트 대체 분기는 따로 고려해야 한다고 정리했습니다.
+- keyword: #A2UI #GeminiEnterprise #AI에이전트 #CloudRun #A2A #생성형UI
+
+## [PMO 업무를 AI 에이전트에게 맡기면 무엇이 달라질까? 인포그랩 에이전트 Atlas 운영기](https://insight.infograb.net/blog/2026/12/14/atlas-pmo-ai-agent/)
+- 회사: 인포그랩
+- 본문 요약: 인포그랩 PMO 담당자가 Slack 채널 37개와 Notion, GitLab에 흩어진 프로젝트 기록 정리, 약속·기한 추적, 보안 공지 대응, 라이선스·인증서 만료 관리 같은 업무를 AI 에이전트 Atlas에게 맡긴 운영기입니다. 팀원이 따르던 PMO 업무 절차서 21개를 그대로 '스킬'로 넘기고, 정보 수집과 반복 작업부터 시작해 패치 대응, 자산 관리, 프로젝트 관리 순으로 범위를 넓혔습니다.
+- 주목할 point: Atlas는 정기 작업 35개를 06:40~18:00 근무표에 따라 스스로 실행하며 최근 30일 동안 313건의 작업과 5,125회의 모델 호출을 처리했고, 정기 작업 35개 중 24개는 모델 없이 규칙대로만 돌립니다. 고객 메일은 초안까지만 쓰고 시스템 변경은 담당자 승인 후에만 하는 등 기록·확인은 에이전트가, 판단·고객 응대는 사람이 맡도록 나눴습니다. 실제 운영 중 생긴 실수와 보완 조치, 데이터 접근 통제 장치도 함께 공유합니다.
+- keyword: #AI에이전트 #PMO #업무자동화 #Slack #거버넌스 #인포그랩
