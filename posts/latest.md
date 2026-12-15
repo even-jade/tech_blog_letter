@@ -1,86 +1,80 @@
-<!-- 이 파일은 posts/2026-12-14.md의 사본입니다. 자동 생성됨. -->
-# 2026-12-14 기술 블로그 모음
+<!-- 이 파일은 posts/2026-12-15.md의 사본입니다. 자동 생성됨. -->
+# 2026-12-15 기술 블로그 모음
 
-## [AI 산출물을 믿어도 되게 만드는 법 - 품질 게이트와 거버넌스 엔지니어링](https://tech.kakaopay.com/post/ai-output-trust-governance/)
-- 회사: 카카오페이
-- 본문 요약: 카카오페이 QA가 if(kakao)26에서 발표한 내용을 정리한 글로, "AI가 만든 산출물을 어디까지 믿을 수 있는가"라는 질문에 사람의 승인만 믿지 않고 막는 지점(게이트)과 확인 방법을 먼저 설계하는 접근을 다룹니다. AI 에이전트가 따르는 규칙과 에이전트 없이도 돌아가는 검사 코드를 묶은 하네스를 공개용 FH(Forge Harness)와 사내용 PMH(Pay Meta Harness)로 운영하며, 그 방법론을 논문(arXiv 프리프린트)으로 공개했습니다. 결제·송금처럼 되돌리기 어려운 도메인에서 AI 산출물을 쓰기 위한 '거버넌스 엔지니어링'의 구조와 운영 기록, 게이트를 화면 도구로 옮기는 다음 단계까지 다룹니다.
-- 주목할 point: 감시 도구가 없으면 개발자 94%가 AI 에이전트의 악의적 변경을 못 알아챘다는 외부 연구를 근거로 사람 승인 단계의 한계를 짚습니다. 같은 모델에서 구조화된 검토가 비구조화 프롬프트보다 재현율이 높게(느슨한 기준 62% 대 50%) 나왔지만, 석 달 뒤 재시험과 사전 등록 실험에서는 재현되지 않았다는 점과 표본이 작다는 한계를 숨기지 않고 함께 적었습니다. 게이트는 특정 도구 API가 아니라 산출물 파일만 읽어 판정하도록 설계했고, 사람의 승인은 되돌릴 수 없는 지점에만 남긴다는 원칙을 제시합니다.
-- keyword: #AI거버넌스 #품질게이트 #하네스 #QA #AI에이전트 #핀테크
+## [폭발하는 수요를 감당하는 토스증권 LLM 게이트웨이 구축기](https://toss.tech/article/securities-llm-gateway)
+- 회사: 토스(토스증권)
+- 본문 요약: 토스증권은 사내 GPU로 서빙하는 내부 모델과 혁신금융서비스 지정을 받아 쓰기 시작한 클라우드 모델을 함께 쓰면서 호출 통로가 둘로 갈라졌고, 이를 직접 운영하는 LLM 게이트웨이 한 곳으로 모았습니다. 게이트웨이에서 인증·권한, 호출 한도·예산, 개인정보 마스킹, 가드레일, 계정별 사용량 기록을 공통으로 처리하고, 모델 쪽으로는 라우팅·재시도·폴백을 담당합니다. 클라우드 모델 요청이 연초보다 열 배 넘게 늘어난 상황에서 게이트웨이 기록으로 실패를 원인별로 세어 개선 우선순위를 정했습니다.
+- 주목할 point: 모든 요청이 한 곳을 지나는 만큼 게이트웨이를 두 클러스터에 띄우고 대고객용·사내용을 분리했으며, 같은 모델을 여러 리전에 배포하고 서킷 브레이커 기준을 배포별로 직접 정했습니다. 클라우드 모델이 오류 없이 느려지는 경우는 재시도·폴백만으로 막을 수 없어 게이트웨이 기록에서 찾아내고 시도별 타임아웃으로 대응했고, 그 결과 10월 이후 클라우드 모델로 간 정상 요청의 최종 성공률이 99.99%를 넘었습니다.
+- keyword: #LLM게이트웨이 #서킷브레이커 #폴백 #멀티리전 #개인정보마스킹 #토스증권
 
-## [직방의 Amazon VPC Lattice 기반 IP 중복 VPC 간 DB 연결 구축 사례](https://aws.amazon.com/ko/blogs/tech/zigbang-vpc-lattice-overlapping-ip-vpc-db-connectivity/)
-- 회사: AWS
-- 본문 요약: 직방이 서울 리전의 애플리케이션과 다른 AWS 계정·도쿄 리전의 Aurora MySQL을 사설로 연결한 사례입니다. 두 VPC가 같은 IP 대역(예: 172.31.0.0/16)을 쓰고 있어 VPC 피어링이나 주소 변환 없는 Transit Gateway 라우팅은 쓸 수 없었고, 기존 DB 호스트명 유지·Aurora 측 변경 없음·보안 그룹 단위 접근 허용이라는 제약도 있었습니다. 이를 VPC Lattice의 리소스 접근 기능(Resource Gateway, Resource Configuration, Service Network)으로 해결했습니다.
-- 주목할 point: VPC Lattice는 IP 라우팅 대신 관리형 엔드포인트(AWS 소유 129.224.0.0/17 대역)로 연결해 대역 중복의 영향을 받지 않습니다. 리전 간 연결은 서울·도쿄에 겹치지 않는 대역의 연결 전용 VPC를 두고 피어링한 뒤, 도쿄 쪽에 Service Network Endpoint(SNE)를, 서울 쪽에 도메인 이름 대상의 Resource Gateway를 두어 이었습니다. Private Hosted Zone으로 기존 DB 호스트명을 유지하고 보안 그룹으로 애플리케이션 단위 접근 제어를 유지했습니다.
-- keyword: #VPCLattice #AWS #Aurora #멀티리전 #IP중복 #네트워크
+## [같은 파일을 몇 ms 차이로 열고 닫았을 뿐인데: 2년 묵은 NFS 타임아웃 추적기](https://toss.tech/article/nfs-open-close-timeout)
+- 회사: 토스
+- 본문 요약: Kubernetes 위 파일 서버 파드가 NFS로 NAS를 마운트해 파일을 내려주는 환경에서, 2024년 봄부터 2년 넘게 간헐적으로 다운로드가 9초 타임아웃(HTTP 500)에 걸린 원인을 추적한 글입니다. NAS 지표는 정상이었고 지연은 파일 읽기 전 open() 시스템 콜에서 발생했습니다. OpenTelemetry Span, 커널 Tracepoint, 패킷 캡처로 같은 파드·같은 파일의 OPEN과 CLOSE가 수 ms 차이로 엇갈리는 경쟁 조건, 그리고 NAS가 오래된 CLOSE를 받아들여 서버와 클라이언트 커널의 열림 상태가 어긋나는 현상을 확인했습니다.
+- 주목할 point: 패킷상에서 커널이 44초 넘게 멈춘 사례까지 관찰됐습니다. 해결은 경로 해시로 고르는 ReentrantLock 1,024개로 같은 경로의 open()·close()만 직렬화하고 파일 읽기는 락 밖에서 병렬로 두는 방식입니다. 락 적용 후 약 22시간 동안 위험 요청 쌍 39,689건에서 9초 타임아웃 0건(최장 응답 112ms), 캐시를 다시 켠 뒤 약 5일·다운로드 약 1,018만 건에서도 5xx와 9초 타임아웃 0건이었습니다.
+- keyword: #NFS #Linux커널 #경쟁조건 #OpenTelemetry #트러블슈팅 #Kubernetes
 
-## [Amazon Aurora, Aurora DSQL, DynamoDB로 메시징 지연 검증하기](https://aws.amazon.com/ko/blogs/tech/validating-messaging-latency-with-amazon-dynamodb-and-aurora-dsql/)
-- 회사: AWS
-- 본문 요약: 어떤 DB가 더 빠른지 가리는 비교가 아니라, 메시지 발송 시스템에서 지연 원인을 좁혀 간 진단 사례입니다. 같은 메시지 업무를 동기식 4개(Aurora PostgreSQL·MySQL·DSQL·DynamoDB)와 비동기식 2개(Aurora DSQL·DynamoDB) 구성으로 서울 리전에서 초당 5천~2만 건 부하로 측정하며, '접수 응답(HTTP 200) 지연'과 '처리 완료(상태 갱신 3회 끝) 지연'을 분리해 해석해야 한다고 설명합니다.
-- 주목할 point: 1만 TPS에서 SQL 네 구성의 접수 응답 p99는 34~112ms였지만 처리 완료 p99는 9~48초까지 밀렸고, DynamoDB 두 구성은 1.5만 TPS에서도 완료 p99가 1초 미만이었습니다. 측정 도구 쪽 문제(JDK 내장 HTTP 서버의 단일 selector 스레드, 가상 스레드 pinning 가능성, ALB 유휴 시간 불일치)도 지연을 만들 수 있어 DB 비교 전에 측정 경로부터 점검하라고 강조합니다. DB별 준비 용량이 달랐고 장애 복구·장시간 운영 등은 측정하지 않았다는 한계를 명시합니다.
-- keyword: #AuroraDSQL #DynamoDB #지연측정 #부하테스트 #비동기처리 #MSK
-
-## [AWS re:Invent 2026 참가 후기](https://www.postype.com/@team/post/23832414)
-- 회사: 포스타입
-- 본문 요약: 포스타입 백엔드 엔지니어가 MSP 파트너의 초청으로 라스베이거스에서 열린 AWS re:Invent 2026(11/30~12/4)에 참가한 후기입니다. LMI(Lambda Managed Instances) 소개 세션, Amazon Bedrock 비용 최적화 세션, Developer Keynote 등 AWS 서비스 활용 팁과 'AI 에이전트 시대에 개발자는 무엇을 해야 하나'를 다룬 세션들을 정리하고, 행사 현장과 여행 이야기도 함께 담았습니다.
-- 주목할 point: LMI는 EC2 위에서 도는 Lambda로, 인스턴스가 감당하는 범위에서는 요청이 늘어도 추가 과금이 없어 쿠버네티스의 대안이 될 수 있다는 의견을 소개합니다. Bedrock 비용 최적화 팁으로 글로벌 엔드포인트 활용, 토큰 단가보다 총 토큰 사용량을 보는 '피자 이론', 읽기 비중을 확인한 캐싱, 프롬프트 복잡도에 따른 모델 라우팅을 정리했습니다. 키노트의 '소프트웨어 팩토리'와 '프론티어 엔지니어링' 키워드를 바탕으로, AI가 코드 리뷰와 작성을 맡고 개발자는 에이전트를 관리·책임지는 방향으로 바뀌고 있는 팀의 변화를 돌아봅니다.
-- keyword: #reInvent #AWS #LambdaManagedInstances #Bedrock #비용최적화 #컨퍼런스
-
-## [AWS 환경에서 Physical AI 모델 구축하기 – (3) 시뮬레이션](https://aws.amazon.com/ko/blogs/tech/physical-ai-model-simulation/)
-- 회사: AWS
-- 본문 요약: 4부작 Physical AI 시리즈의 3부로, 로봇 정책 모델 개발에서 시뮬레이션이 맡는 네 가지 역할(병렬 강화학습 환경, 합성 데이터 생성, closed-loop 평가, 배포 전 검증)과 시뮬레이터의 구성을 설명합니다. 물리 엔진과 렌더러로 계산하는 물리 시뮬레이터와 학습된 world model로 다음 장면을 생성하는 world model 시뮬레이터를 비교하고, 시뮬레이션과 현실의 차이(sim-to-real, real-to-sim)를 줄이는 방법과 AWS에서 목적별로 시뮬레이션 환경을 구성하는 방법을 소개합니다.
-- 주목할 point: Isaac Lab 3.0부터 물리 엔진(Newton, MuJoCo 등)과 렌더러를 따로 고를 수 있어, 카메라 영상이 필요 없으면 레이 트레이싱 하드웨어 없는 GPU에서도 실행할 수 있습니다. 시뮬레이터 제품보다 시뮬레이션에 맡길 역할을 먼저 정해야 GPU 종류와 실행 방식이 결정된다고 강조합니다. 대규모 평가는 AWS Batch 배열 작업(최대 1만 개 복제)으로 체크포인트×조건 조합을 병렬 실행하고, 화면 확인은 Amazon DCV로 하는 구성을 제시합니다.
-- keyword: #PhysicalAI #시뮬레이션 #IsaacLab #WorldModel #강화학습 #로보틱스
-
-## [삼성전자 영상디스플레이 사업부의 AI-DLC로 만드는 Amazon Bedrock AgentCore 기반 멀티 계정 통합 대시보드](https://aws.amazon.com/ko/blogs/tech/how-to-build-multi-account-dashboard-with-amazon-bedrock-agentcore/)
-- 회사: AWS
-- 본문 요약: 삼성전자 영상디스플레이(VD) 사업부가 수백 개 AWS 계정의 거버넌스 위반, 비용, 비용 절감 기회, 지원 종료(EOS)·메인터넌스 공지를 Cloud Portal 한 화면에서 보도록 만든 통합 대시보드 사례입니다. 별도 수집 파이프라인 없이 AWS Config Aggregator, AWS Health(Organizational View), Cost Explorer, Cost Optimization Hub의 원천 데이터를 직접 조회하고, 자연어로 질문하는 AI 챗봇과 AI 종합진단도 붙였습니다.
-- 주목할 point: 부서→과제→계정 계층의 권한 범위를 서버에서 토큰 기반으로 계산해 대시보드와 AI 챗봇 답변에 똑같이 적용했습니다. 도메인별 백엔드(거버넌스·비용·Health·비용 최적화)를 Amazon Bedrock AgentCore Runtime에 컨테이너로 배포해 서버리스로 운영하고, API Gateway와 BFF Lambda·Lambda Authorizer를 거쳐 호출하도록 구성했습니다. AI-DLC 방식으로 문서화와 후속 개발을 진행한 과정도 함께 설명합니다.
-- keyword: #BedrockAgentCore #멀티계정 #클라우드거버넌스 #FinOps #AIDLC #대시보드
-
-## [실사 느낌 광고 영상 제작을 위한 harness MCP 기반 프롬프팅](https://d2.naver.com/helloworld/3951194)
+## [선제 대응 3년 차 - 네이버가 양자내성암호로 전환해 온 과정](https://d2.naver.com/helloworld/8385956)
 - 회사: 네이버 D2
-- 본문 요약: 네이버 사내 기술 교류 행사 NAVER Engineering Day 10th에서 발표된 세션을 공개한 글입니다. 실사에 가까운 AI 인물을 만들고 이를 이용해 광고 이미지와 긴 영상을 만드는 데 필요한 프롬프트 작성 방법을 공유하며, 실사 같은 AI 사진, MCP Registry, 시각적인 프롬프팅, 광고 이미지, 영상 만들기(K-pop 댄스 쇼츠) 순서로 진행됩니다.
-- 주목할 point: 본문은 발표 개요와 목차 중심이며 상세 내용은 발표 영상·자료로 제공됩니다. harness MCP와 MCP Registry를 활용한 시각적 프롬프팅으로 이미지 생성부터 긴 영상 제작까지 이어지는 흐름을 다루며, AI로 이미지·영상을 만드는 데 관심 있는 사람과 MCP 활용법이 궁금한 사람을 대상으로 합니다.
-- keyword: #MCP #프롬프팅 #생성형AI #영상생성 #NAVEREngineeringDay
+- 본문 요약: 네이버 서비스의 TLS 종료를 맡는 공통 Edge Platform인 nFront에 X25519와 ML-KEM-768을 결합한 하이브리드 키 교환 X25519MLKEM768을 적용해, 개별 서비스 코드 수정 없이 HTTPS를 양자내성암호로 전환한 과정입니다. "지금 저장하고 나중에 복호화(HNDL)" 위협과 NIST 표준(ML-KEM·ML-DSA·SLH-DSA), 국내외 전환 기한을 설명하고, 클라이언트가 지원하면 하이브리드 그룹을, 미지원이면 기존 방식을 쓰도록 단계적으로 적용했습니다.
+- 주목할 point: 2026년 11월 기준 네이버로 들어오는 TLS 1.3 요청의 63~68%가 양자내성 키 교환을 사용하며, 측정 결과 서버 신규 연결 지연 0.19~0.86ms 증가, 신규 연결 처리량 약 10% 감소, 키 교환 데이터 2,272바이트 증가, 전환 기간 장애 0건이었습니다. 커진 ClientHello가 패킷으로 나뉘면 연결을 끊는 중간 장비 문제를 점검해야 하고, 다음 과제로 서명·공개키가 큰 ML-DSA 인증서 전환을 준비 중입니다.
+- keyword: #양자내성암호 #PQC #ML-KEM #TLS #HTTPS #nFront
 
-## [Improving the Reliability of Karrot’s Inbound Traffic: Troubleshooting Timeouts Across HAProxy →…](https://medium.com/daangn/improving-the-reliability-of-karrots-inbound-traffic-troubleshooting-timeouts-across-haproxy-31b360e38489)
-- 회사: 당근마켓
-- 본문 요약: 아래 한국어 글의 영문판으로, HAProxy → NLB → Istio Ingress Gateway 경로의 gRPC 요청에서 발생한 두 종류의 타임아웃(특정 호출 Pod에 고착되는 장기 타임아웃, 60초 뒤 504로 끝나는 간헐적 타임아웃)을 분리해 분석한 글입니다. (원문 접근이 차단되어 velopers 요약을 바탕으로 작성했습니다. 원문 확인 불가)
-- 주목할 point: 여러 NLB 대상 그룹의 client IP preservation과 동일 Pod·포트 수렴으로 TCP 4-tuple 충돌이 생기고, Linux challenge ACK와 RST 처리로 기존 장수명 gRPC 연결이 Pod 쪽에서만 끊기는 흐름을 원인으로 찾았습니다. 4개 대상 그룹 중 3개의 client IP preservation을 끄고 HAProxy max-reuse를 적용해 gRPC 경로 HAProxy 5xx를 약 99% 줄였으며, cross-zone load balancing을 켜면 다른 AZ 경로까지 같은 Pod로 모일 수 있다는 제약도 짚습니다.
-- keyword: #HAProxy #NLB #Istio #gRPC #트러블슈팅 #SRE
+## [금융 AI가 말한 숫자는 어디서 왔을까? : ACM ICAIF '26 발표 후기](https://blog.afinit.com/financial-llm-traceability)
+- 회사: 밸런스히어로(어피닛)
+- 본문 요약: ACM ICAIF '26 워크숍(AI for Finance Summit Milan) 구두 발표 후기로, 금융 AI 답변의 숫자가 맞는지뿐 아니라 그 숫자의 출처를 댈 수 있는지(추적 가능성)를 다룹니다. 코드가 AI에 건넨 숫자와 사용자가 입력한 숫자를 '허가 집합'으로 정의하고, 프롬프트 기록을 바탕으로 답변 속 숫자가 이 목록에 있는지 기계적으로 대조했습니다.
+- 주목할 point: 계산이 필요한 질문 10개 중 7개, 열린 질문 6개 중 1개에서 목록 밖 숫자가 나왔고, 답변 속 숫자 79개 중 목록 밖 10개 가운데 9개는 계산이 맞았습니다. 즉 정확도 검사로는 이런 숫자를 잡을 수 없으며, 프롬프트의 허용목록 지시만으로는 부족하므로 허가된 값만 받아 계산·기록하는 도구 기반 구조가 필요하다고 제안합니다.
+- keyword: #금융AI #LLM #추적가능성 #할루시네이션 #ICAIF #프롬프트
 
-## [당근의 Inbound Traffic 안정성 향상기: HAProxy → NLB → Istio Ingress Gateway 구간의 타임아웃 트러블슈팅](https://medium.com/daangn/%EB%8B%B9%EA%B7%BC%EC%9D%98-inbound-traffic-%EC%95%88%EC%A0%95%EC%84%B1-%ED%96%A5%EC%83%81%EA%B8%B0-haproxy-nlb-istio-ingress-gateway-%EA%B5%AC%EA%B0%84%EC%9D%98-%ED%83%80%EC%9E%84%EC%95%84%EC%9B%83-%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85-ca60c01af1f1)
-- 회사: 당근마켓
-- 본문 요약: HAProxy → NLB → Istio Ingress Gateway 구간에서 발생한 두 종류의 gRPC 타임아웃을 로그와 패킷 흐름으로 분리 분석한 트러블슈팅 기록입니다. 이슈 1은 ACK만 반환되고 응답 데이터가 돌아오지 않는 재사용 커넥션 패턴, 이슈 2는 여러 NLB 경로가 동일 pod:8080으로 수렴하며 client IP preservation 때문에 생긴 4-tuple 충돌이었습니다. (원문 접근이 차단되어 velopers 요약을 바탕으로 작성했습니다. 원문 확인 불가)
-- 주목할 point: 동일 4-tuple SYN에 대한 Linux challenge ACK와 RST가 기존 장수명 gRPC 커넥션을 끊는 원리를 밝혔습니다. 4개 target group 중 3개의 client IP preservation을 비활성화하고 HAProxy max-reuse로 문제 커넥션을 주기적으로 교체해 gRPC 경로 HAProxy 5xx를 약 99% 줄였습니다. Istio access log에 downstream_remote_disconnect 조건을 추가해 HAProxy 로그와 대조했고, 이슈 1은 드물게 남아 근본 원인 조사를 이어가고 있습니다.
-- keyword: #HAProxy #NLB #Istio #gRPC #TCP #트러블슈팅
+## [[보안] AI 개발에 개인정보를 안전하게 활용하려면? | AI 개발 개인정보 활용 특례 파헤치기](https://blog.naver.com/n_cloudplatform/224517442600)
+- 회사: 네이버 클라우드 플랫폼
+- 본문 요약: 「개인정보 보호법」에 새로 마련되어 2027년 3월 시행 예정인 'AI 기술 개발을 위한 개인정보 처리 특례'의 내용과 적용 요건, 개인정보보호위원회 심사 절차를 정리한 글입니다. 익명·가명 처리로는 개발이 어려운 경우(보충성), 안전한 처리 환경, 저위험성이라는 요건을 모두 충족해야 하며, 승인 이후에도 이행 감독을 받습니다.
+- 주목할 point: 특례는 별도 동의 없이 개인정보를 쓸 수 있는 경로지만 "꼭 필요한 경우"로 한정되며, 다른 방법으로 개발 가능하면 적용되지 않습니다. 계정·권한 관리, 제로 트러스트 접속, 프라이빗 네트워크 구성, 암호화 키 관리, 활동 감사 등 안전한 처리 환경을 미리 갖춰 두라고 안내하고, 세부 시행령·고시 확인이 필요합니다.
+- keyword: #개인정보보호 #AI개발 #개인정보특례 #제로트러스트 #컴플라이언스
 
-## [ML 서빙, 모델만 완성하면 될까요?: 모델을 서비스하기 위해 DeciML이 풀어 온 문제들](https://techblog.musinsa.com/ml-%EC%84%9C%EB%B9%99-%EB%AA%A8%EB%8D%B8%EB%A7%8C-%EC%99%84%EC%84%B1%ED%95%98%EB%A9%B4-%EB%90%A0%EA%B9%8C%EC%9A%94-%EB%AA%A8%EB%8D%B8%EC%9D%84-%EC%84%9C%EB%B9%84%EC%8A%A4%ED%95%98%EA%B8%B0-%EC%9C%84%ED%95%B4-deciml%EC%9D%B4-%ED%92%80%EC%96%B4-%EC%98%A8-%EB%AC%B8%EC%A0%9C%EB%93%A4-506638f94e6f)
-- 회사: 무신사
-- 본문 요약: 무신사 ML 서빙 플랫폼 DeciML이 실시간 API·배치 잡·비동기 워커로 결과가 필요한 시점과 전달 방식을 구분해 ML 서빙과 운영 기준을 플랫폼화한 과정을 소개합니다. Kubernetes·FastAPI 기반 서빙 유닛과 공통 운영 기능, Decision API 단일 호출 경로, 모델·피처 스냅샷·전처리 메타데이터를 묶은 불변 모델 아티팩트와 블루-그린 배포를 다룹니다. (원문 접근이 차단되어 velopers 요약을 바탕으로 작성했습니다. 원문 확인 불가)
-- 주목할 point: 짧은 단일 노드 배치 전처리에 Spark 대신 DuckDB를 써서 96초(Spark 493초)로 줄이고 실행당 추산 비용을 약 78% 절감했습니다. 부하 판단은 요청량 대신 이용률·대기 비율·거절/실패 비율·CPU 사용률로 통일하고, 컨테이너당 단일 Uvicorn 워커와 파드 복제로 확장을 단순화했습니다. LMDB·NumPy mmap으로 메모리를 줄이는 대신 p99 조회 지연이 늘어나는 교환 관계와, 모델 학습 시점과 외부 피처 갱신 주기 차이에 따른 버전 호환성 관리 같은 주의점도 정리했습니다.
-- keyword: #MLOps #모델서빙 #DuckDB #Kubernetes #FastAPI #피처관리
+## [Atlassian Marketplace 앱, 어떤 기준으로 확인하고 계신가요?](https://tech.osci.kr/atlassian-marketplace-app-checklist/)
+- 회사: 오픈소스컨설팅
+- 본문 요약: 7,000개 이상의 앱이 등록된 Atlassian Marketplace에서 Cloud Fortified가 단계적으로 종료되고 Atlassian Enterprise Certified(AEC) 같은 새 기준이 도입되는 흐름에 맞춰, 설치된 앱의 보안·신뢰도를 점검하는 9가지 항목(데이터 처리 위치, SOC 2 Type II·ISO 27001, Trust Center, 침투 테스트, Data Residency, Bug Bounty 등)을 정리했습니다.
+- 주목할 point: 배지 하나나 Forge 여부만으로 앱의 권한 범위나 외부 데이터 처리 여부를 판단할 수 없다는 점을 강조합니다. 데이터 처리 범위·권한·업무 중요도로 우선순위를 정해 광범위한 Jira 이슈·Confluence 페이지에 접근하는 앱부터 정기 검토하고, 앱 기능·AI 연동 변경이나 제거 후 데이터 삭제 정책도 확인하라고 권합니다.
+- keyword: #Atlassian #Jira #Confluence #보안점검 #SaaS보안
 
-## [Kiro Agent + GitHub 이슈로 만든 보안 취약점 자동 조치](https://blog.megazone.io/2026/12/14/kiro-agent-github-%ec%9d%b4%ec%8a%88%eb%a1%9c-%eb%a7%8c%eb%93%a0-%eb%b3%b4%ec%95%88-%ec%b7%a8%ec%95%bd%ec%a0%90-%ec%9e%90%eb%8f%99-%ec%a1%b0%ec%b9%98/)
+## [침해사고 사전점검이란? 지금 내부에 침투한 공격자가 있는지 알아보기](https://library.gabia.com/contents/infrahosting/16252/)
+- 회사: 가비아
+- 본문 요약: 취약점 가능성이 아니라 실제 침입 흔적을 찾는 침해사고 사전점검을 소개합니다. 공격자는 침투 후 악성 프로세스·웹셸로 거점을 만들고 원격 제어·내부 확산·정보 유출로 이어가므로, EDR·OS 로그 기반 프로세스 전수 점검, 웹셸 탐지, 네트워크 연결 이력 분석, 계정·권한 변경 점검을 교차해 침입 여부를 판별합니다.
+- 주목할 point: 외부 C2 서버 연결, 비인가 IP·악성 도메인 통신, SSH·RDP·터널링 같은 원격 접속 흔적을 트래픽 로그와 OS 세션 정보로 교차 분석하는 접근을 강조합니다. 공격이 늦게 발견될수록 피해 범위가 커지므로 사후 수습이 아닌 주기적 점검이 필요하다는 메시지이며, 가비아 보안 서비스 소개 성격도 함께 담겨 있습니다.
+- keyword: #침해사고 #웹셸 #EDR #C2 #보안점검
+
+## [Alibaba Cloud Landing Zone](https://blog.megazone.io/2026/12/15/alibaba-cloud-landing-zone/)
 - 회사: 메가존클라우드
-- 본문 요약: 패치 버전이 아직 없는 취약점은 담당자가 권고문과 코드를 직접 대조해야 해서 대부분 '미확인'으로 남던 문제를, AI 개발 에이전트 Kiro Agent에게 맡겨 해결한 사례입니다. 매일 점검(pip-audit, npm audit, ECR 이미지 스캔)이 찾은 취약점을 GitHub 이슈로 만들면, Kiro가 우리 코드에서 취약한 함수까지 가는 호출 경로를 조사해 '사용함/사용 안 함/애매함'으로 판정하고, 쓰는 곳이 있으면 서비스 동작을 바꾸지 않는 우회 수정 PR을 올립니다.
-- 주목할 point: 판정 요청 77건 중 70건이 자동 종료되고 사람이 결정한 애매한 건은 4건, 머지된 수정 PR은 7건이었습니다. Kiro를 API로 부르지 않고 GitHub 이슈·라벨과 감시 잡 하나로만 연동했으며, 같은 이슈에서 세션이 이어지는 특성 때문에 판정 이슈와 수정 이슈를 분리했습니다. 동시 작업 2건 제한, 처리 전 kiro 라벨 제거, 샌드박스를 레포 접근만 허용해 빌드·테스트는 PR CI에서 돌리는 등 운영 노하우도 공유합니다.
-- keyword: #KiroAgent #AI에이전트 #취약점관리 #GitHub #DevSecOps #자동화
+- 본문 요약: Alibaba Cloud에서 멀티계정 Landing Zone을 구성하는 흐름을 운영 계정(app-prod)·개발 계정(app-dev) 예시로 설명합니다. 첫 계정에서 Resource Directory를 활성화해 Management Account로 만들고 Core·Production·NonProduction 폴더에 보안·로그 아카이브·공용 서비스·워크로드 계정을 배치하며, Blueprint·Account Baseline·Account Factory로 신규 계정 초기 설정을 표준화합니다.
+- 주목할 point: CloudSSO로 사용자·그룹·대상 계정·Access Configuration을 연결하고, Security Center·ActionTrail의 위임 관리자를 별도 계정에 두어 보안·감사를 중앙 관리하며, Cloud Config 기반 Guardrails로 준수 상태를 관리합니다. 같은 역할을 여러 사용자가 쓸 때 ActionTrail 이벤트의 userIdentity에서 역할 ID와 세션 이름으로 작업자를 식별하는 운영 팁도 담았습니다.
+- keyword: #AlibabaCloud #LandingZone #멀티계정 #CloudSSO #거버넌스
 
-## [AWS CloudTrail과 GuardDuty 정리](https://blog.megazone.io/2026/12/14/aws-cloudtrail%ea%b3%bc-guardduty-%ec%a0%95%eb%a6%ac/)
+## [Microsoft AI — 자율 통제 한계와 자율 에이전트 통제 병목을 깨는 법제화 전략: 2027 프런티어 안전 경계 분석](https://blog.megazone.io/2026/12/15/microsoft-ai-%ec%9e%90%ec%9c%a8-%ed%86%b5%ec%a0%9c-%ed%95%9c%ea%b3%84%ec%99%80-%ec%9e%90%ec%9c%a8-%ec%97%90%ec%9d%b4%ec%a0%84%ed%8a%b8-%ed%86%b5%ec%a0%9c-%eb%b3%91%eb%aa%a9%ec%9d%84/)
 - 회사: 메가존클라우드
-- 본문 요약: AWS 계정 보안의 기본인 '누가 무엇을 했는지 남기기(CloudTrail)'와 '이상 징후 알아채기(GuardDuty)'의 역할과 설정 방법을 정리한 글입니다. CloudTrail의 이벤트 기록·트레일·CloudTrail Lake 차이, GuardDuty의 기본 데이터 소스와 보호 플랜, 콘솔·CLI·Terraform별 활성화 방법과 S3 버킷 정책·KMS·로그 파일 검증 같은 보안 모범 사례를 다룹니다.
-- 주목할 point: GuardDuty는 CloudTrail 관리 이벤트를 자체 스트림으로 받아 트레일이 없어도 동작하지만, 몇 달 전 기록을 조사하려면 트레일이 필요합니다. CloudTrail Lake는 2026-05-31부터 신규 고객이 쓸 수 없고, 콘솔로 만든 트레일은 항상 다중 리전·즉시 로깅인 반면 CLI는 단일 리전 기본에 start-logging을 따로 실행해야 한다는 차이를 짚습니다. AI Protection은 기본 활성화 목록에 없어 따로 켜야 하며, ECS Fargate Runtime Monitoring의 사이드카 메모리 한도와 프라이빗 서브넷 ECR 엔드포인트 필요 같은 제약도 정리했습니다.
-- keyword: #CloudTrail #GuardDuty #AWS보안 #위협탐지 #Terraform #감사로그
+- 본문 요약: Microsoft AI의 Mustafa Suleyman과 Brad Smith가 제시한 프런티어 AI 법제화 프레임워크를 분석한 글입니다. 내부 평가·자율 규범 중심 통제의 한계를 지적하며, 정부의 사전 안전 평가와 출시 보류·중단 권한, 고위험 역량의 법적 한계, 클라우드 고객 검증(KYC), 에이전트 권한 제한과 외부 안전 브레이크를 결합한 제도적 안전 경계를 제안했다는 내용입니다.
+- 주목할 point: 엔터프라이즈 관점에서 에이전트별 책임 소유자·고유 식별·최소 권한 정의, 주요 행동 감사 로그, 권한 회수·격리·중단 절차를 미리 준비하라고 정리합니다. 동시에 프런티어 범위·오픈웨이트·KYC 기준의 입법 불확실성, 정부 심사 병목에 따른 출시 지연, 로깅·권한 분리에 따른 운영 비용 같은 트레이드오프도 짚습니다.
+- keyword: #AI안전 #AI규제 #AI에이전트 #최소권한 #감사로그 #Microsoft
 
-## [Gemini Enterprise에서 A2UI가 실제로 동작하는지 검증했습니다](https://blog.megazone.io/2026/12/14/a2ui-gemini-enterprise-test/)
+## [Microsoft MAI Transcribe in Dragon Copilot — 파편화된 음성 모델 통합으로 서빙 비용 약 83% 절감: 59개 언어 임상 전사 설계 분석](https://blog.megazone.io/2026/12/15/microsoft-mai-transcribe-in-dragon-copilot-%ed%8c%8c%ed%8e%b8%ed%99%94%eb%90%9c-%ec%9d%8c%ec%84%b1-%eb%aa%a8%eb%8d%b8-%ed%86%b5%ed%95%a9%ec%9c%bc%eb%a1%9c-%ec%84%9c%eb%b9%99-%eb%b9%84/)
 - 회사: 메가존클라우드
-- 본문 요약: 에이전트가 텍스트 대신 폼·카드·버튼 같은 화면으로 답하게 하는 오픈소스 A2UI(Agent-to-User Interface)가 Gemini Enterprise(GE)에서 실제로 동작하는지 검증한 글입니다. 같은 업무 에이전트를 텍스트판과 A2UI판으로 만들어 출장 신청, 비용 조회, 회의실 예약, 자유 질문 네 업무에서 비교했고, 에이전트는 Cloud Run에 배포하고 GE에는 에이전트 카드로 등록했습니다.
-- 주목할 point: GE는 A2UI v0.9 화면과 버튼 왕복을 지원했고, 값을 입력하거나 고르는 업무에서 사용자 입력 횟수가 확실히 줄었습니다. A2UI판은 LLM 호출과 업무 도구는 그대로 두고 환경 변수(UI_MODE)로 화면 응답 계층만 덧붙인 구조라 기존 텍스트 챗봇에도 도입할 수 있다고 봅니다. 버튼 처리는 LLM을 거치지 않고 코드로 검증하며, 버전 호환성과 OAuth·세션 운영, A2UI 미지원 클라이언트용 텍스트 대체 분기는 따로 고려해야 한다고 정리했습니다.
-- keyword: #A2UI #GeminiEnterprise #AI에이전트 #CloudRun #A2A #생성형UI
+- 본문 요약: Microsoft가 Dragon Copilot에서 언어·유스케이스별로 흩어져 있던 음성 모델을 의료 특화 단일 모델 MAI Transcribe로 통합한 사례를 분석했습니다. 59개 언어의 앰비언트 진료 대화와 딕테이션을 하나의 모델로 처리하고, 언어·기능별 전용 모델과 워커 풀을 공통 엔진으로 합쳐 유휴 용량과 관리 부담을 줄였습니다.
+- 주목할 point: 내부 임상 오디오의 의학 엔티티 WER이 10.1%에서 8.1%로 낮아졌고(의학 용어 오류율 약 20% 감소), 다국어 워크플로의 단어 오류율과 언어 감지 오류는 50% 줄었으며, 서빙 비용은 약 83% 절감이 전망됩니다. 다만 평가 조건이 제한적이라 모든 언어·진료 환경에서 같은 성능을 보장하지 않으며, 약물명·진단명 오류를 고려한 임상의 최종 검토가 필요하다고 강조합니다.
+- keyword: #음성인식 #STT #의료AI #모델통합 #서빙비용 #Microsoft
 
-## [PMO 업무를 AI 에이전트에게 맡기면 무엇이 달라질까? 인포그랩 에이전트 Atlas 운영기](https://insight.infograb.net/blog/2026/12/14/atlas-pmo-ai-agent/)
-- 회사: 인포그랩
-- 본문 요약: 인포그랩 PMO 담당자가 Slack 채널 37개와 Notion, GitLab에 흩어진 프로젝트 기록 정리, 약속·기한 추적, 보안 공지 대응, 라이선스·인증서 만료 관리 같은 업무를 AI 에이전트 Atlas에게 맡긴 운영기입니다. 팀원이 따르던 PMO 업무 절차서 21개를 그대로 '스킬'로 넘기고, 정보 수집과 반복 작업부터 시작해 패치 대응, 자산 관리, 프로젝트 관리 순으로 범위를 넓혔습니다.
-- 주목할 point: Atlas는 정기 작업 35개를 06:40~18:00 근무표에 따라 스스로 실행하며 최근 30일 동안 313건의 작업과 5,125회의 모델 호출을 처리했고, 정기 작업 35개 중 24개는 모델 없이 규칙대로만 돌립니다. 고객 메일은 초안까지만 쓰고 시스템 변경은 담당자 승인 후에만 하는 등 기록·확인은 에이전트가, 판단·고객 응대는 사람이 맡도록 나눴습니다. 실제 운영 중 생긴 실수와 보완 조치, 데이터 접근 통제 장치도 함께 공유합니다.
-- keyword: #AI에이전트 #PMO #업무자동화 #Slack #거버넌스 #인포그랩
+## [월간 AI 보안 소식 12월호](https://techblog.ahnlabcloudmate.com/weolgan-ai-boan-sosig/)
+- 회사: 클라우드메이트
+- 본문 요약: AI를 활용한 공격 증가와 AI 활용 현장이 새 공격 표면이 되는 흐름을 주요 뉴스로 정리했습니다. 금융위원회의 금융권 AX 추진방안(망분리 규제 예외 확대, 에이전트 금융거래 실증) 등을 짚고, 외부 AI 활용과 고객·기밀 데이터 보호를 양립하기 위한 금융권 하이브리드 AX 레퍼런스 아키텍처를 제안합니다.
+- 주목할 point: 국가망보안체계(N2SF)의 기밀(C)·민감(S)·공개(O) 등급을 AI 환경에 적용해, C는 온프레미스 AI, S는 마스킹 후 클라우드·SaaS AI, O는 외부 LLM API로 보내는 구조입니다. AI 존의 등급 판정 계층, AI Detector(개인정보·기밀·프롬프트 인젝션 탐지), AI Gateway(인증·라우팅·로그·정책 기반 차단)를 거치도록 해 전송 시점의 실제 내용을 검사합니다.
+- keyword: #AI보안 #N2SF #AIGateway #금융보안 #프롬프트인젝션 #망분리
+
+## [AI Native 조직으로 가는 길 ― 변화하기 위한 준비과정](https://tech.kakao.com/posts/854)
+- 회사: 카카오
+- 본문 요약: 카카오 DBaaS 조직의 조직장이 DB 운영 자동화 경험을 바탕으로 AI Native 조직 전환을 준비한 과정을 정리했습니다. DB 설치·반납·백업·복구·모니터링·HA를 표준화·자동화해 온 기반 위에 구성원 AI 학습 지원과 AI 활용 조직을 두었고, 2025년 5월 쿼리 문법 오류·DDL 정책·Online DDL 가능 여부를 확인하는 DB 업무 봇을 베타 오픈했습니다.
+- 주목할 point: 2026년 가장 중요한 과제로 업무 지식 Knowledge Base 구축을 꼽고, "사람이 보는 문서(위키·GitHub)와 AI가 보는 문서(RAG 임베딩)는 항상 같은 정보여야 한다"는 기준을 세웠습니다. 시스템 설계 전에 문서 포맷·메타데이터·히스토리 관리 정책부터 표준화했다는 점이 핵심입니다.
+- keyword: #AINative #DBaaS #KnowledgeBase #RAG #개발문화 #카카오
+
+## [AI Native 조직으로 가는 길 ― 오늘의 문서가 내일 AI의 지식이 되기까지](https://tech.kakao.com/posts/855)
+- 회사: 카카오
+- 본문 요약: 앞 글의 후속으로, n8n·Langflow·Flowise·Zapier 등과 비교해 Dify를 AI 자동화 플랫폼으로 고르고, 업무 자동화 시스템이 필요할 때 Dify를 호출해 지식베이스 기반 응답을 받는 구조를 만들었습니다. 수동 업로드·문서별 청킹 설정·최신성 부재 문제를 풀기 위해 위키와 GitHub docs/를 매일 수집·변환해 Dify 지식베이스로 동기화하는 모듈 DBag을 개발했습니다.
+- 주목할 point: 2026년 8월에는 코드와 문서의 일치 여부를 검증하는 DACS를 만들어, 매일 최근 PR 변경분에 문서가 함께 바뀌었는지 AI로 비교하고 필요 시 전체 검증을 돌려 문서 Owner에게 불일치를 알립니다. 코드와 함께 변하는 문서는 GitHub docs/, 정책·회의록·장애 경험은 위키에 두는 Docs-as-Code 기준과 Owner·갱신 기한·개인정보 마스킹 관리도 소개합니다.
+- keyword: #Dify #RAG #DocsAsCode #지식베이스 #AI자동화 #카카오
