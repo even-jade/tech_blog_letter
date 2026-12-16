@@ -1,80 +1,50 @@
-<!-- 이 파일은 posts/2026-12-15.md의 사본입니다. 자동 생성됨. -->
-# 2026-12-15 기술 블로그 모음
+<!-- 이 파일은 posts/2026-12-16.md의 사본입니다. 자동 생성됨. -->
+# 2026-12-16 기술 블로그 모음
 
-## [폭발하는 수요를 감당하는 토스증권 LLM 게이트웨이 구축기](https://toss.tech/article/securities-llm-gateway)
+## [더 빠르고 안전하게: 토스증권 셀프서비스 ML 플랫폼 구축기](https://toss.tech/article/securities-ml-platform)
 - 회사: 토스(토스증권)
-- 본문 요약: 토스증권은 사내 GPU로 서빙하는 내부 모델과 혁신금융서비스 지정을 받아 쓰기 시작한 클라우드 모델을 함께 쓰면서 호출 통로가 둘로 갈라졌고, 이를 직접 운영하는 LLM 게이트웨이 한 곳으로 모았습니다. 게이트웨이에서 인증·권한, 호출 한도·예산, 개인정보 마스킹, 가드레일, 계정별 사용량 기록을 공통으로 처리하고, 모델 쪽으로는 라우팅·재시도·폴백을 담당합니다. 클라우드 모델 요청이 연초보다 열 배 넘게 늘어난 상황에서 게이트웨이 기록으로 실패를 원인별로 세어 개선 우선순위를 정했습니다.
-- 주목할 point: 모든 요청이 한 곳을 지나는 만큼 게이트웨이를 두 클러스터에 띄우고 대고객용·사내용을 분리했으며, 같은 모델을 여러 리전에 배포하고 서킷 브레이커 기준을 배포별로 직접 정했습니다. 클라우드 모델이 오류 없이 느려지는 경우는 재시도·폴백만으로 막을 수 없어 게이트웨이 기록에서 찾아내고 시도별 타임아웃으로 대응했고, 그 결과 10월 이후 클라우드 모델로 간 정상 요청의 최종 성공률이 99.99%를 넘었습니다.
-- keyword: #LLM게이트웨이 #서킷브레이커 #폴백 #멀티리전 #개인정보마스킹 #토스증권
+- 본문 요약: 노트북 생성과 모델 배포가 모두 소수의 플랫폼 담당 엔지니어를 거치던 토스증권이 Kubeflow·KServe 기반 사내 ML 플랫폼 MLHub를 만들어, 데이터 사이언티스트와 서비스 담당자가 직접 노트북을 띄우고 모델을 서빙하도록 바꾼 과정을 다룹니다. 권한을 넘기면서 생긴 설정 실수, 소유자를 알 수 없는 서빙, 유휴 GPU 문제를 기본값·사전 검증, 소유자 추적, 조건부 회수라는 세 가지 안전장치로 대응했습니다.
+- 주목할 point: 사용자가 직접 수행한 라이브 서빙 배포·수정·재시작은 2025년 9~12월 월평균 3건에서 2026년 10월 94건으로 늘어 플랫폼팀(45건)보다 많아졌고, 개발 인원은 두 명이었습니다. 노트북 GPU 회수 판정 기간을 7일에서 24시간으로 줄이고 GPU가 부족할 때만 회수하며, 서빙은 일괄 회수 대신 저사용 알림과 KServe 신버전의 '완전 정지' 기능만 백포트해 적용했습니다. CPU 서빙 약 60개 rightsizing으로 CPU 735코어·메모리 540GiB를 확보했습니다.
+- keyword: #MLOps #Kubeflow #KServe #GPU #셀프서비스 #토스증권
 
-## [같은 파일을 몇 ms 차이로 열고 닫았을 뿐인데: 2년 묵은 NFS 타임아웃 추적기](https://toss.tech/article/nfs-open-close-timeout)
-- 회사: 토스
-- 본문 요약: Kubernetes 위 파일 서버 파드가 NFS로 NAS를 마운트해 파일을 내려주는 환경에서, 2024년 봄부터 2년 넘게 간헐적으로 다운로드가 9초 타임아웃(HTTP 500)에 걸린 원인을 추적한 글입니다. NAS 지표는 정상이었고 지연은 파일 읽기 전 open() 시스템 콜에서 발생했습니다. OpenTelemetry Span, 커널 Tracepoint, 패킷 캡처로 같은 파드·같은 파일의 OPEN과 CLOSE가 수 ms 차이로 엇갈리는 경쟁 조건, 그리고 NAS가 오래된 CLOSE를 받아들여 서버와 클라이언트 커널의 열림 상태가 어긋나는 현상을 확인했습니다.
-- 주목할 point: 패킷상에서 커널이 44초 넘게 멈춘 사례까지 관찰됐습니다. 해결은 경로 해시로 고르는 ReentrantLock 1,024개로 같은 경로의 open()·close()만 직렬화하고 파일 읽기는 락 밖에서 병렬로 두는 방식입니다. 락 적용 후 약 22시간 동안 위험 요청 쌍 39,689건에서 9초 타임아웃 0건(최장 응답 112ms), 캐시를 다시 켠 뒤 약 5일·다운로드 약 1,018만 건에서도 5xx와 9초 타임아웃 0건이었습니다.
-- keyword: #NFS #Linux커널 #경쟁조건 #OpenTelemetry #트러블슈팅 #Kubernetes
+## [은행 망 안에서 WebRTC로 영상 인증 시스템 만들기](https://toss.tech/article/webrtc-video-verification)
+- 회사: 토스(토스뱅크)
+- 본문 요약: 토스뱅크가 상담원의 비대면 본인확인용 영상 인증 시스템(헬프밋)을 직접 만든 경험을 공유합니다. 외부·서비스·내부로 나뉜 은행 망과 VDI 환경에서 고객 영상을 한 방향으로 받아 녹화해야 했기 때문에, P2P 대신 SFU 미디어 서버를 두고 내부의 상담원 화면·녹화기는 TURN over TLS 중계를 거치게 했습니다. 방·녹화·본인확인 상태는 미디어 서버가 아닌 자체 영상 인증 서버 DB에 중앙화했습니다.
+- 주목할 point: 녹화는 본인확인 증적이므로 녹화가 안 되면 영상 인증을 이어가지 않는 정책을 먼저 정하고, 녹화 시작 이벤트 지연·녹화기 이탈·녹화기 정지 세 시점에서 실패를 감지합니다. 방 전체 대신 고객 영상 트랙 하나만 녹화하고, 데이터센터별 녹화기 옆에 업로더를 둬 자기 디스크의 파일만 올리게 했습니다. 현재 평일 하루 220~260건을 처리합니다.
+- keyword: #WebRTC #SFU #TURN #영상인증 #녹화 #토스뱅크
 
-## [선제 대응 3년 차 - 네이버가 양자내성암호로 전환해 온 과정](https://d2.naver.com/helloworld/8385956)
-- 회사: 네이버 D2
-- 본문 요약: 네이버 서비스의 TLS 종료를 맡는 공통 Edge Platform인 nFront에 X25519와 ML-KEM-768을 결합한 하이브리드 키 교환 X25519MLKEM768을 적용해, 개별 서비스 코드 수정 없이 HTTPS를 양자내성암호로 전환한 과정입니다. "지금 저장하고 나중에 복호화(HNDL)" 위협과 NIST 표준(ML-KEM·ML-DSA·SLH-DSA), 국내외 전환 기한을 설명하고, 클라이언트가 지원하면 하이브리드 그룹을, 미지원이면 기존 방식을 쓰도록 단계적으로 적용했습니다.
-- 주목할 point: 2026년 11월 기준 네이버로 들어오는 TLS 1.3 요청의 63~68%가 양자내성 키 교환을 사용하며, 측정 결과 서버 신규 연결 지연 0.19~0.86ms 증가, 신규 연결 처리량 약 10% 감소, 키 교환 데이터 2,272바이트 증가, 전환 기간 장애 0건이었습니다. 커진 ClientHello가 패킷으로 나뉘면 연결을 끊는 중간 장비 문제를 점검해야 하고, 다음 과제로 서명·공개키가 큰 ML-DSA 인증서 전환을 준비 중입니다.
-- keyword: #양자내성암호 #PQC #ML-KEM #TLS #HTTPS #nFront
-
-## [금융 AI가 말한 숫자는 어디서 왔을까? : ACM ICAIF '26 발표 후기](https://blog.afinit.com/financial-llm-traceability)
-- 회사: 밸런스히어로(어피닛)
-- 본문 요약: ACM ICAIF '26 워크숍(AI for Finance Summit Milan) 구두 발표 후기로, 금융 AI 답변의 숫자가 맞는지뿐 아니라 그 숫자의 출처를 댈 수 있는지(추적 가능성)를 다룹니다. 코드가 AI에 건넨 숫자와 사용자가 입력한 숫자를 '허가 집합'으로 정의하고, 프롬프트 기록을 바탕으로 답변 속 숫자가 이 목록에 있는지 기계적으로 대조했습니다.
-- 주목할 point: 계산이 필요한 질문 10개 중 7개, 열린 질문 6개 중 1개에서 목록 밖 숫자가 나왔고, 답변 속 숫자 79개 중 목록 밖 10개 가운데 9개는 계산이 맞았습니다. 즉 정확도 검사로는 이런 숫자를 잡을 수 없으며, 프롬프트의 허용목록 지시만으로는 부족하므로 허가된 값만 받아 계산·기록하는 도구 기반 구조가 필요하다고 제안합니다.
-- keyword: #금융AI #LLM #추적가능성 #할루시네이션 #ICAIF #프롬프트
-
-## [[보안] AI 개발에 개인정보를 안전하게 활용하려면? | AI 개발 개인정보 활용 특례 파헤치기](https://blog.naver.com/n_cloudplatform/224517442600)
-- 회사: 네이버 클라우드 플랫폼
-- 본문 요약: 「개인정보 보호법」에 새로 마련되어 2027년 3월 시행 예정인 'AI 기술 개발을 위한 개인정보 처리 특례'의 내용과 적용 요건, 개인정보보호위원회 심사 절차를 정리한 글입니다. 익명·가명 처리로는 개발이 어려운 경우(보충성), 안전한 처리 환경, 저위험성이라는 요건을 모두 충족해야 하며, 승인 이후에도 이행 감독을 받습니다.
-- 주목할 point: 특례는 별도 동의 없이 개인정보를 쓸 수 있는 경로지만 "꼭 필요한 경우"로 한정되며, 다른 방법으로 개발 가능하면 적용되지 않습니다. 계정·권한 관리, 제로 트러스트 접속, 프라이빗 네트워크 구성, 암호화 키 관리, 활동 감사 등 안전한 처리 환경을 미리 갖춰 두라고 안내하고, 세부 시행령·고시 확인이 필요합니다.
-- keyword: #개인정보보호 #AI개발 #개인정보특례 #제로트러스트 #컴플라이언스
-
-## [Atlassian Marketplace 앱, 어떤 기준으로 확인하고 계신가요?](https://tech.osci.kr/atlassian-marketplace-app-checklist/)
-- 회사: 오픈소스컨설팅
-- 본문 요약: 7,000개 이상의 앱이 등록된 Atlassian Marketplace에서 Cloud Fortified가 단계적으로 종료되고 Atlassian Enterprise Certified(AEC) 같은 새 기준이 도입되는 흐름에 맞춰, 설치된 앱의 보안·신뢰도를 점검하는 9가지 항목(데이터 처리 위치, SOC 2 Type II·ISO 27001, Trust Center, 침투 테스트, Data Residency, Bug Bounty 등)을 정리했습니다.
-- 주목할 point: 배지 하나나 Forge 여부만으로 앱의 권한 범위나 외부 데이터 처리 여부를 판단할 수 없다는 점을 강조합니다. 데이터 처리 범위·권한·업무 중요도로 우선순위를 정해 광범위한 Jira 이슈·Confluence 페이지에 접근하는 앱부터 정기 검토하고, 앱 기능·AI 연동 변경이나 제거 후 데이터 삭제 정책도 확인하라고 권합니다.
-- keyword: #Atlassian #Jira #Confluence #보안점검 #SaaS보안
-
-## [침해사고 사전점검이란? 지금 내부에 침투한 공격자가 있는지 알아보기](https://library.gabia.com/contents/infrahosting/16252/)
-- 회사: 가비아
-- 본문 요약: 취약점 가능성이 아니라 실제 침입 흔적을 찾는 침해사고 사전점검을 소개합니다. 공격자는 침투 후 악성 프로세스·웹셸로 거점을 만들고 원격 제어·내부 확산·정보 유출로 이어가므로, EDR·OS 로그 기반 프로세스 전수 점검, 웹셸 탐지, 네트워크 연결 이력 분석, 계정·권한 변경 점검을 교차해 침입 여부를 판별합니다.
-- 주목할 point: 외부 C2 서버 연결, 비인가 IP·악성 도메인 통신, SSH·RDP·터널링 같은 원격 접속 흔적을 트래픽 로그와 OS 세션 정보로 교차 분석하는 접근을 강조합니다. 공격이 늦게 발견될수록 피해 범위가 커지므로 사후 수습이 아닌 주기적 점검이 필요하다는 메시지이며, 가비아 보안 서비스 소개 성격도 함께 담겨 있습니다.
-- keyword: #침해사고 #웹셸 #EDR #C2 #보안점검
-
-## [Alibaba Cloud Landing Zone](https://blog.megazone.io/2026/12/15/alibaba-cloud-landing-zone/)
+## [Tencent Cloud 2026년 하반기 신규 제품 DataBuddy 소개 및 테스트](https://blog.megazone.io/2026/12/16/tencent-cloud-data-buddy/)
 - 회사: 메가존클라우드
-- 본문 요약: Alibaba Cloud에서 멀티계정 Landing Zone을 구성하는 흐름을 운영 계정(app-prod)·개발 계정(app-dev) 예시로 설명합니다. 첫 계정에서 Resource Directory를 활성화해 Management Account로 만들고 Core·Production·NonProduction 폴더에 보안·로그 아카이브·공용 서비스·워크로드 계정을 배치하며, Blueprint·Account Baseline·Account Factory로 신규 계정 초기 설정을 표준화합니다.
-- 주목할 point: CloudSSO로 사용자·그룹·대상 계정·Access Configuration을 연결하고, Security Center·ActionTrail의 위임 관리자를 별도 계정에 두어 보안·감사를 중앙 관리하며, Cloud Config 기반 Guardrails로 준수 상태를 관리합니다. 같은 역할을 여러 사용자가 쓸 때 ActionTrail 이벤트의 userIdentity에서 역할 ID와 세션 이름으로 작업자를 식별하는 운영 팁도 담았습니다.
-- keyword: #AlibabaCloud #LandingZone #멀티계정 #CloudSSO #거버넌스
+- 본문 요약: Tencent Cloud 국제판에 공개된 데이터 플랫폼 DataBuddy를 트라이얼 계정(기본 모델 Kimi-K3)으로 직접 써 본 글입니다. 합성 더미 데이터를 올리고 자연어로 질문해 분석 Agent의 답을 pandas로 만든 정답지와 비교했으며, 장르별 비율·월별 GMV·지역별 하락 기여도·리뷰 통계 등 핵심 수치가 정답지와 일치했습니다.
+- 주목할 point: 일부러 심어 둔 이상치 3개를 모두 찾아 원인까지 짚었고, 정의가 모호한 컬럼은 추측하지 않고 먼저 되물었습니다. 마이그레이션 관점에서는 47종 이상 소스 연동, 기존 DAG를 그대로 돌리는 관리형 Airflow, Iceberg 호환 레이크하우스, 전체 이전·연합 분석·직접 분석의 세 가지 단계적 도입 방식을 정리했습니다(마이그레이션 자체는 테스트하지 않음).
+- keyword: #TencentCloud #DataBuddy #데이터분석Agent #Airflow #마이그레이션 #LLM
 
-## [Microsoft AI — 자율 통제 한계와 자율 에이전트 통제 병목을 깨는 법제화 전략: 2027 프런티어 안전 경계 분석](https://blog.megazone.io/2026/12/15/microsoft-ai-%ec%9e%90%ec%9c%a8-%ed%86%b5%ec%a0%9c-%ed%95%9c%ea%b3%84%ec%99%80-%ec%9e%90%ec%9c%a8-%ec%97%90%ec%9d%b4%ec%a0%84%ed%8a%b8-%ed%86%b5%ec%a0%9c-%eb%b3%91%eb%aa%a9%ec%9d%84/)
+## [[Microsoft Tech Community] — 단일 모델 종속성을 깨는 멀티 프로바이더 거버넌스: Mistral Large 4 및 Grok의 Microsoft Copilot 통합 분석](https://blog.megazone.io/2026/12/16/microsoft-tech-community-%eb%8b%a8%ec%9d%bc-%eb%aa%a8%eb%8d%b8-%ec%a2%85%ec%86%8d%ec%84%b1%ec%9d%84-%ea%b9%a8%eb%8a%94-%eb%a9%80%ed%8b%b0-%ed%94%84%eb%a1%9c%eb%b0%94%ec%9d%b4%eb%8d%94/)
 - 회사: 메가존클라우드
-- 본문 요약: Microsoft AI의 Mustafa Suleyman과 Brad Smith가 제시한 프런티어 AI 법제화 프레임워크를 분석한 글입니다. 내부 평가·자율 규범 중심 통제의 한계를 지적하며, 정부의 사전 안전 평가와 출시 보류·중단 권한, 고위험 역량의 법적 한계, 클라우드 고객 검증(KYC), 에이전트 권한 제한과 외부 안전 브레이크를 결합한 제도적 안전 경계를 제안했다는 내용입니다.
-- 주목할 point: 엔터프라이즈 관점에서 에이전트별 책임 소유자·고유 식별·최소 권한 정의, 주요 행동 감사 로그, 권한 회수·격리·중단 절차를 미리 준비하라고 정리합니다. 동시에 프런티어 범위·오픈웨이트·KYC 기준의 입법 불확실성, 정부 심사 병목에 따른 출시 지연, 로깅·권한 분리에 따른 운영 비용 같은 트레이드오프도 짚습니다.
-- keyword: #AI안전 #AI규제 #AI에이전트 #최소권한 #감사로그 #Microsoft
+- 본문 요약: Microsoft Copilot이 Mistral Large 4와 Grok 모델을 공식 편입한 업데이트를 멀티 프로바이더 거버넌스 관점에서 분석했습니다. 사용자는 Copilot Chat·Cowork·Word·Excel·PowerPoint·Copilot Studio 안에서 작업에 맞는 모델을 바꿔 쓰고, IT 관리자는 Microsoft 365 관리 센터에서 사용자별 접근 권한과 Copilot Credits 기반 사용량 과금을 중앙 통제합니다.
+- 주목할 point: Mistral Large 4는 독립 처리자로 제공돼 Mistral 약관이 적용되고 EU/EFTA 고객 데이터는 역내에서 처리되는 반면, Grok은 Microsoft 하위 처리자로 M365 앱 전반에 통합됩니다. 글은 이를 API 게이트웨이 뒤 이기종 백엔드처럼 보고, 처리자 경계·접근 제어·종량제 비용을 검토한 단계적 도입을 권합니다.
+- keyword: #MicrosoftCopilot #MistralLarge4 #Grok #멀티모델 #AI거버넌스 #데이터주권
 
-## [Microsoft MAI Transcribe in Dragon Copilot — 파편화된 음성 모델 통합으로 서빙 비용 약 83% 절감: 59개 언어 임상 전사 설계 분석](https://blog.megazone.io/2026/12/15/microsoft-mai-transcribe-in-dragon-copilot-%ed%8c%8c%ed%8e%b8%ed%99%94%eb%90%9c-%ec%9d%8c%ec%84%b1-%eb%aa%a8%eb%8d%b8-%ed%86%b5%ed%95%a9%ec%9c%bc%eb%a1%9c-%ec%84%9c%eb%b9%99-%eb%b9%84/)
-- 회사: 메가존클라우드
-- 본문 요약: Microsoft가 Dragon Copilot에서 언어·유스케이스별로 흩어져 있던 음성 모델을 의료 특화 단일 모델 MAI Transcribe로 통합한 사례를 분석했습니다. 59개 언어의 앰비언트 진료 대화와 딕테이션을 하나의 모델로 처리하고, 언어·기능별 전용 모델과 워커 풀을 공통 엔진으로 합쳐 유휴 용량과 관리 부담을 줄였습니다.
-- 주목할 point: 내부 임상 오디오의 의학 엔티티 WER이 10.1%에서 8.1%로 낮아졌고(의학 용어 오류율 약 20% 감소), 다국어 워크플로의 단어 오류율과 언어 감지 오류는 50% 줄었으며, 서빙 비용은 약 83% 절감이 전망됩니다. 다만 평가 조건이 제한적이라 모든 언어·진료 환경에서 같은 성능을 보장하지 않으며, 약물명·진단명 오류를 고려한 임상의 최종 검토가 필요하다고 강조합니다.
-- keyword: #음성인식 #STT #의료AI #모델통합 #서빙비용 #Microsoft
+## [[트렌드 리포트] 클라우드 운영, 우리는 얼마나 잘 보고 있을까?](https://tech.ktcloud.com/entry/2026-12-ktcloud-trendreport)
+- 회사: KT 클라우드
+- 본문 요약: 12월 2일 웨비나 참석자 설문으로 클라우드 운영 현장의 과제를 정리했습니다. 가장 큰 어려움은 '장애 원인 파악 및 신속한 대응'(63.4%)이었고, 운영 상태는 장애·알람 등 이벤트 발생 시 확인한다는 응답(40.9%)이 상시 모니터링(23.8%)보다 많았습니다.
+- 주목할 point: 분석의 어려움으로 '지표·로그 연계 분석'(43.9%)과 '정보가 여러 도구에 분산'(43.3%)이 비슷하게 높아, 데이터 양보다 통합해 보는 환경이 중요하다는 결론입니다. 제공사에 기대하는 역량은 이중화·복구 체계(51.2%), 이상 징후 상시 감지(47.6%) 순이었으며, 통합 대시보드와 Observability 기반 모니터링·자동화를 소개합니다.
+- keyword: #클라우드운영 #Observability #모니터링 #장애대응 #설문조사
 
-## [월간 AI 보안 소식 12월호](https://techblog.ahnlabcloudmate.com/weolgan-ai-boan-sosig/)
-- 회사: 클라우드메이트
-- 본문 요약: AI를 활용한 공격 증가와 AI 활용 현장이 새 공격 표면이 되는 흐름을 주요 뉴스로 정리했습니다. 금융위원회의 금융권 AX 추진방안(망분리 규제 예외 확대, 에이전트 금융거래 실증) 등을 짚고, 외부 AI 활용과 고객·기밀 데이터 보호를 양립하기 위한 금융권 하이브리드 AX 레퍼런스 아키텍처를 제안합니다.
-- 주목할 point: 국가망보안체계(N2SF)의 기밀(C)·민감(S)·공개(O) 등급을 AI 환경에 적용해, C는 온프레미스 AI, S는 마스킹 후 클라우드·SaaS AI, O는 외부 LLM API로 보내는 구조입니다. AI 존의 등급 판정 계층, AI Detector(개인정보·기밀·프롬프트 인젝션 탐지), AI Gateway(인증·라우팅·로그·정책 기반 차단)를 거치도록 해 전송 시점의 실제 내용을 검사합니다.
-- keyword: #AI보안 #N2SF #AIGateway #금융보안 #프롬프트인젝션 #망분리
+## [[기술 소개] Headlamp 플러그인 생태계: Kubernetes 대시보드의 변화](https://tech.ktcloud.com/entry/2026-12-ktcloud-headlamp-kubernetes-dashboard-plugins)
+- 회사: KT 클라우드
+- 본문 요약: Kubernetes Dashboard가 사실상 유지보수 종료 수순을 밟으면서 대안으로 주목받는 SIG UI의 Headlamp를 소개합니다. 인클러스터 서비스와 데스크톱 앱 방식을 모두 지원하고, 프론트엔드 코어에 플러그인을 런타임으로 로드해 포크 없이 CRD 뷰를 사이드바·전용 페이지·상세 화면에 얹을 수 있습니다. Helm 설치와 ServiceAccount 토큰(기본 1시간 유효) 기반 접속 흐름도 실습합니다.
+- 주목할 point: 인증(ServiceAccount 토큰·OIDC·kubeconfig), RBAC, 멀티클러스터 API 어그리게이션은 백엔드 headlamp-server가 전담하고, 브라우저와는 WebSocket 하나로 멀티플렉싱해 동시 연결 제한을 우회합니다. Karpenter·Volcano·Kubeflow 등 CRD 기반 프로젝트가 잇따라 Headlamp 플러그인을 내며 공통 관제 화면으로 수렴하는 흐름을 짚었습니다.
+- keyword: #Headlamp #Kubernetes #KubernetesDashboard #CRD #플러그인 #RBAC
 
-## [AI Native 조직으로 가는 길 ― 변화하기 위한 준비과정](https://tech.kakao.com/posts/854)
-- 회사: 카카오
-- 본문 요약: 카카오 DBaaS 조직의 조직장이 DB 운영 자동화 경험을 바탕으로 AI Native 조직 전환을 준비한 과정을 정리했습니다. DB 설치·반납·백업·복구·모니터링·HA를 표준화·자동화해 온 기반 위에 구성원 AI 학습 지원과 AI 활용 조직을 두었고, 2025년 5월 쿼리 문법 오류·DDL 정책·Online DDL 가능 여부를 확인하는 DB 업무 봇을 베타 오픈했습니다.
-- 주목할 point: 2026년 가장 중요한 과제로 업무 지식 Knowledge Base 구축을 꼽고, "사람이 보는 문서(위키·GitHub)와 AI가 보는 문서(RAG 임베딩)는 항상 같은 정보여야 한다"는 기준을 세웠습니다. 시스템 설계 전에 문서 포맷·메타데이터·히스토리 관리 정책부터 표준화했다는 점이 핵심입니다.
-- keyword: #AINative #DBaaS #KnowledgeBase #RAG #개발문화 #카카오
+## [랜섬웨어 시뮬레이션에서 복구까지, AWS Backup 데이터 보호 실습 – AWS re:Invent 2026 현장 리뷰](https://tech.cloud.nongshim.co.kr/blog/aws/4726/)
+- 회사: 농심데이터시스템
+- 본문 요약: AWS re:Invent 2026 STG339-R 워크숍(Level 300, 약 3시간 핸즈온) 참석 후기로, 금융사를 본뜬 환경에서 태그 하나로 EC2·EFS·S3를 자동 선택하는 3계층(Gold Tier) Backup Plan을 설계하고 Vault Lock과 Cross-Region Copy를 더한 뒤 랜섬웨어·데이터 손실을 시뮬레이션해 복구까지 진행했습니다.
+- 주목할 point: 실측 복구 시간은 EFS 1분 33초, S3 4분 16초였고, 복구 후 대시보드에서 S3 파일 8건이 모두 확인됐습니다. "복구 가능성은 백업 설정이 아니라 실측 복구로만 증명된다"는 점을 핵심 시사점으로 정리했습니다.
+- keyword: #AWSBackup #랜섬웨어 #VaultLock #CrossRegionCopy #RTO #reInvent2026
 
-## [AI Native 조직으로 가는 길 ― 오늘의 문서가 내일 AI의 지식이 되기까지](https://tech.kakao.com/posts/855)
-- 회사: 카카오
-- 본문 요약: 앞 글의 후속으로, n8n·Langflow·Flowise·Zapier 등과 비교해 Dify를 AI 자동화 플랫폼으로 고르고, 업무 자동화 시스템이 필요할 때 Dify를 호출해 지식베이스 기반 응답을 받는 구조를 만들었습니다. 수동 업로드·문서별 청킹 설정·최신성 부재 문제를 풀기 위해 위키와 GitHub docs/를 매일 수집·변환해 Dify 지식베이스로 동기화하는 모듈 DBag을 개발했습니다.
-- 주목할 point: 2026년 8월에는 코드와 문서의 일치 여부를 검증하는 DACS를 만들어, 매일 최근 PR 변경분에 문서가 함께 바뀌었는지 AI로 비교하고 필요 시 전체 검증을 돌려 문서 Owner에게 불일치를 알립니다. 코드와 함께 변하는 문서는 GitHub docs/, 정책·회의록·장애 경험은 위키에 두는 Docs-as-Code 기준과 Owner·갱신 기한·개인정보 마스킹 관리도 소개합니다.
-- keyword: #Dify #RAG #DocsAsCode #지식베이스 #AI자동화 #카카오
+## [Arm과 함께 Model Hardware Standard 확장](https://www.anthropic.com/news/model-hardware-standard-arm)
+- 회사: Anthropic
+- 본문 요약: Anthropic과 HHMI Janelia가 Arm과 함께 AI 에이전트가 물리 장비를 안전하게 조작하도록 하는 사양 MHS(Model Hardware Standard, 연구 프리뷰)의 적용 범위를 센서부터 로봇까지 넓힌 소식입니다. 에이전트는 하나의 인터페이스로 여러 장비를 제어하고, 장비별 안전 한도가 적용됩니다.
+- 주목할 point: Arm은 네트워크 기능으로 단일 장비에서 대규모 장비군까지 확장하고 온도 센서 칩 같은 저전력 장치에서도 MHS가 동작하게 했습니다. Infineon·NXP(칩), Universal Robots(협동 로봇), AWS Strands Agents, Oracle 등이 통합을 진행 중이며, 표준의 오픈소스화를 준비하고 있습니다.
+- keyword: #ModelHardwareStandard #AI에이전트 #Arm #로보틱스 #하드웨어 #오픈소스
