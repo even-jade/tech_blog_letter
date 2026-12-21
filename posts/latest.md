@@ -1,86 +1,62 @@
-<!-- 이 파일은 posts/2026-12-18.md의 사본입니다. 자동 생성됨. -->
-# 2026-12-18 기술 블로그 모음
+<!-- 이 파일은 posts/2026-12-21.md의 사본입니다. 자동 생성됨. -->
+# 2026-12-21 기술 블로그 모음
 
-## [올리브영 국내 정산 시스템 개선기 Part 1. 매출마감 운영 개선](https://oliveyoung.tech/2026-12-18/%EC%A0%95%EC%82%B0-%EB%A7%A4%EC%B6%9C%EB%A7%88%EA%B0%90-%EC%9A%B4%EC%98%81%EA%B0%9C%EC%84%A0/)
-- 회사: 올리브영
-- 본문 요약: 2016년에 만들어진 10년 차 매장 정산 시스템에서, 매출마감 중 영수증 금액과 집계 금액이 맞지 않을 때 하던 '매출 재처리'를 개선한 이야기입니다. 기존에는 회계팀 차액 문의 → 원인 역추적 → 결제팀에 메신저로 보정 요청 → 삭제·재전송 대기 → 검증을 세 팀이 주고받았고, 70개 매장 재처리에 5명이 2시간 35분을 쓴 날도 있었습니다. 이제는 집계 전 금액 검사로 오류 영수증을 미리 걸러 알림을 보내고, 결제팀이 운영 화면에서 직접 재처리를 실행합니다.
-- 주목할 point: 집계 전 가드 로직 덕분에 영수증 한 건 재처리 시 삭제할 테이블이 약 70개에서 4개로 줄었습니다. 삭제·집계는 기존 Spring Batch를 AWS Batch에서 돌리고 순서·대기·완료 확인은 Airflow(MWAA)가 맡도록 나눴으며, Sensor에 mode='reschedule', AWS Batch Operator에 deferrable=True를 적용해 대기 중 워커 슬롯 점유와 상태 불일치를 줄였습니다. Redis 분산 락(TTL·소유 확인 후 해제)으로 '따닥' 중복 실행을 막고, 적재 배치 실행 여부 사전 점검·삭제 전 백업·화면 복구를 더해 기존 방식 대비 평균 소요 시간이 약 79% 줄었습니다. 다음 편은 월마감 개선입니다.
-- keyword: #정산 #Airflow #MWAA #SpringBatch #AWSBatch #Redis분산락 #운영자동화
-
-## [페이퍼 제로 #2: 개발 없이 만드는 접수 화면](https://toss.tech/article/paper-zero-2)
+## [페이퍼 제로 #3: 팩스로 온 서류도 종이 없이, 받는 순간부터 화면에서 처리까지](https://toss.tech/article/paper-zero-3)
 - 회사: 토스(토스뱅크)
-- 본문 요약: 토스뱅크 '페이퍼제로' 시리즈 2편으로, 앱 화면이 없어 종이 서식으로 받던 고객 접수를 개발 없이 앱 화면으로 만드는 노코드 도구 '고객접수메이커'를 소개합니다. 설명·입력·분기·실행 등 미리 만든 블록을 캔버스에서 잇고, 프로토타입으로 눌러 본 뒤 발행 검사와 승인을 거쳐 내보내며, 현재 접수 약 40종을 이 방식으로 받고 있습니다. 쓰는 고객 수(분자)는 못 늘려도 화면 제작 리소스(분모)를 줄이자는 접근입니다.
-- 주목할 point: AI로 React 코드를 생성하는 방식도 검토했지만 비결정적 코드의 검증 문제 때문에, 제약을 끝까지 걸어 '블록 선택·설정·연결'만 남긴 JSON 스키마를 택했습니다(디자인 하방 보장). JSON을 해석하는 엔진을 공통 패키지로 뽑아 어드민 프로토타입(Mock API·인메모리 라우터)과 고객 앱(실제 API·Next.js 라우터)이 구현체만 주입받아 같은 화면을 그립니다. 플로우를 '프로그램', 엔진을 인터프리터로 보고 발행 시 구문·이름 해석·선언 전 사용·타입·제어 흐름 검사를 컴파일러처럼 수행하고, 어드민을 IDE처럼 설계해 실수할 자리 자체를 줄였습니다.
-- keyword: #노코드 #JSON스키마 #React #인터프리터 #정적검사 #토스뱅크 #페이퍼리스
+- 본문 요약: 토스뱅크 '페이퍼제로' 시리즈 3편입니다. 법원 압류 명령문이나 수사기관의 금융거래정보제공 요구서처럼 법정 기한이 있는 서류가 아직 팩스로 들어옵니다. 외부 송수신 시스템을 쓸 때는 팩스가 도착했는지 바로 알 수 없어서, 웹팩스 송수신 시스템을 직접 만들었습니다. 1단계에서는 화면과 서버를 먼저 바꾸고 기존 시스템의 팩스를 주기적으로 가져왔습니다. 2단계에서는 회선과 연결된 송수신부를 직접 만들어 팩스가 도착하는 즉시 서버에 알리게 했습니다. 이제 받은 팩스는 OCR을 거쳐 업무 시스템에 바로 등록되고, 입력할 값도 미리 채워집니다.
+- 주목할 point: 오픈소스 팩스 서버를 새로 세우지 않았습니다. 상담센터가 쓰던 오픈소스 전화 교환기에 팩스 모듈만 붙여 기존 회선·게이트웨이·운영 경험을 그대로 활용했습니다. 이전은 팩스번호 대역 단위로 하나씩 옮겼고, 문제가 생기면 그 대역만 되돌리는 구조를 먼저 만들었습니다. 옮기는 중 TIFF 해상도 정보와 게이트웨이 시계 어긋남(클록 슬립, 약 22초 주기로 신호가 깨져 빽빽한 블록만 실패) 같은 문제를 만났지만, 송수신 성공률 약 99%를 유지했습니다. 현재 하루 약 600건을 받고 약 150건을 보냅니다.
+- keyword: #페이퍼리스 #웹팩스 #OCR #전화교환기 #무중단이전 #롤백 #토스뱅크
 
-## [ELB for Envoy 활용하기 [1부: Istio Ingress Gateway 대체]](https://aws.amazon.com/ko/blogs/tech/elb-for-envoy-1/)
+## [사람 손을 덜 타는 데이터 파이프라인](https://toss.tech/article/dw-pipeline-automation)
+- 회사: 토스
+- 본문 요약: 도메인별 Airflow 클러스터와 dbt 기반 선언적 파이프라인으로 옮긴 1편에 이은 글입니다. Source yml이 원천과 어긋나는 문제를 사람이 매번 고치지 않도록 자동화한 과정을 다룹니다. 레포 하나를 git-sync(Sparse Checkout)로 5개 도메인 클러스터에 배포하고, Connection·Pool은 코드로 관리합니다. 원천 Source yml은 데이터 카탈로그 메타에 맞춰 매일 동기화하고 Stage 모델은 템플릿으로 다시 생성합니다. 적재 완료 Sensor와 컬럼 단위 리니지 기반 Exposure 추적도 다룹니다.
+- 주목할 point: Connection·Pool은 Scheduler가 뜰 때만 코드 값을 메타DB에 Upsert합니다. 그래서 급할 때 UI에서 고친 값이 적용되고, 하루 세 번 코드와 실제 값의 차이를 알립니다. 26일간 동기화를 돌리는 동안 사람에게 넘어간 PR은 1건이었습니다. Sensor는 클러스터당 캐시 DAG가 5분마다 적재 상태를 가져와 API 부하를 줄였고, Deferrable 방식으로 바꿨습니다. sqlglot으로 컴파일된 SQL을 파싱해 컬럼 리니지를 만들고, 쿼리 기록으로 사용처 약 1,300개를 Exposure로 채워 PR마다 영향받는 대시보드·DAG를 코멘트로 알려 줍니다. 원칙은 '기준은 코드에, 맞추기는 자동, 어긋나면 알림, 판단이 필요할 때만 사람'입니다.
+- keyword: #Airflow #dbt #데이터파이프라인 #컬럼리니지 #sqlglot #Exposure #GitOps
+
+## [MarkAny의 AI-DLC 도입 여정: Kiro와 AWS 관리형 서비스로 AnyMarkSAFER SaaS를 4주 만에 개발하기](https://aws.amazon.com/ko/blogs/tech/markany-ai-dlc-anymarksafer-saas-with-kiro/)
 - 회사: AWS
-- 본문 요약: Istio Ingress Gateway를 직접 운영할 때의 부담(Envoy 패치·AZ별 확장, 7~8개월의 짧은 마이너 버전 지원 주기, 컨트롤/데이터 플레인 버전 제약, Kubernetes 호환 범위)을 짚고, 관리형 Envoy인 Elastic Load Balancing for Envoy로 인입 역할을 옮기는 방법을 다루는 3부작 첫 편입니다. 설정 전달은 Envoy bootstrap/xDS를 CloudFormation으로 넣는 '직접 구성'과 Envoy Gateway가 Gateway API를 xDS로 변환하는 'Amazon EKS 통합' 두 가지이며, 주문 API 예제의 리스너·경로·subset을 Gateway API로 옮깁니다.
-- 주목할 point: 인입 게이트웨이가 메시 업그레이드 대상에서 빠져 istiod와 사이드카만 관리하면 되고, 하나의 인입 정책으로 EC2·ECS·EKS 백엔드를 모두 라우팅합니다. 다만 ELB for Envoy는 VirtualService/DestinationRule 같은 Istio CRD를 읽지 않으므로 Gateway API 변환이나 xDS 직접 작성이 필요하고, 메시 신원·동서 트래픽 정책·Pod별 제한 등은 사이드카에 남습니다. EKS 통합은 v1alpha1 초기 단계라 버전 호환을 확인해야 합니다(테스트: Envoy 1.40, Envoy Gateway 1.10, Gateway API 1.6.1, 도쿄 리전).
-- keyword: #ELBforEnvoy #Envoy #Istio #GatewayAPI #EKS #서비스메시
+- 본문 요약: 보안 소프트웨어 기업 MarkAny가 구축형 통합 보안 제품을 멀티테넌트 SaaS(AnyMarkSAFER SaaS)로 만들면서 AI-DLC를 적용한 사례입니다. 2026년 2월 AWS SA와 3일간 workshop을 열어 첫날 Inception(요구사항 → 스토리 38개 → Unit 6개 분해)을 마쳤습니다. 이어 Kiro로 Unit별 설계·코드·테스트를 진행해, 내부 계획상 5개월로 예상한 개발 범위를 4주 만에 완료했습니다.
+- 주목할 point: AI가 확인 질문 파일을 만들고 팀이 함께 답하는 'Mob Elaboration' 방식으로, 첫날 오전에만 요구사항 20건 가까이가 수정·기록됐습니다. "관리형으로 대체 가능하면 관리형을 쓴다"는 원칙에 따라 MongoDB·NAS 대신 DocumentDB·S3 같은 AWS 관리형 서비스를 쓰기로 했습니다. 2FA·DLP 등은 첫날 '후속'으로 미뤘습니다. Unit 사이 계약(DB 스키마·API·메시지 형식)을 먼저 정해 병렬로 개발했습니다. 상태 파일과 감사 기록 덕분에 2주 뒤에도 작업을 그대로 이어 갈 수 있었습니다. C++ Windows 에이전트도 같은 절차로 개발했습니다. 4주는 개발 범위 완료 기간이며 출시일은 아니라는 점도 짚었습니다.
+- keyword: #AI-DLC #Kiro #AWS #SaaS #멀티테넌트 #요구사항엔지니어링 #MarkAny
 
-## [ELB for Envoy 활용하기 [2부: 하이브리드 환경의 트래픽 분배와 이전]](https://aws.amazon.com/ko/blogs/tech/elb-for-envoy-2/)
-- 회사: AWS
-- 본문 요약: 온프레미스와 Amazon EKS가 공존하는 이전 기간에 ELB for Envoy 하나로 트래픽을 나누고 옮기는 방법을 다룹니다. Ready Pod 수에 비례해 나누는 방식(headless Service 두 개를 STRICT_DNS 클러스터 하나에 넣고 ROUND_ROBIN)과, 사이트를 별도 백엔드로 두고 가중치를 고정하는 방식(weighted_clusters 또는 HTTPRoute backendRefs.weight)을 비교하고, Blue/Green 클러스터 이전 절차와 EC2·ECS·EKS에 같은 정책을 적용한 측정 결과를 정리했습니다.
-- 주목할 point: 온프레미스 Pod 50개 + EKS Pod 10개라도 한 풀에 넣으면 EKS 비중이 약 16.7%, 사이트별 가중치 95:5면 5%로 달라진다는 예시로 '준비된 용량'과 '맡길 트래픽'을 분리해 설명합니다. 실측에서 EKS Pod를 1→3개로 늘리자 120건이 60:60에서 30:90으로 바뀌었습니다. DNS 캐시·TTL·응답 크기, 사이트 간 지연을 점검하고, 전환 단계마다 오류율·p95·429 비율·미완료 요청을 확인하며, 서비스 간 mTLS·Pod 단위 정책이 필요할 때만 백엔드 프록시를 추가하라는 기준을 제시합니다.
-- keyword: #ELBforEnvoy #하이브리드클라우드 #BlueGreen #카나리 #STRICT_DNS #EKS
+## [SC26 참여기: HPC 현장에서 받은 LPU에 대한 질문들](https://hyper-accel.github.io/posts/sc26-review/)
+- 회사: 하이퍼엑셀
+- 본문 요약: 11월 시카고에서 열린 SC26(등록 23,777명, 542개 기업·기관 전시)에 한국 공동관으로 참가한 후기입니다. 양자 컴퓨팅 전시 증가(59곳)와 에이전트 AI라는 화두 같은 현장 트렌드를 전합니다. 부스에서 받은 질문을 메모리 용량, GPU 대안을 찾는 이유(비용·보안·온프레미스), 멀티 칩 인터커넥트, 소프트웨어 지원, 메모리 수급·양산으로 정리했습니다.
+- 주목할 point: 방문객이 성능 수치보다 먼저 물은 것은 "보드 메모리가 얼마이고 어느 크기 모델까지 올라가나"였습니다. KV 캐시까지 고려하면 메모리가 곧 동시 처리량이기 때문입니다. LPU BERTHA는 HBM 대신 LPDDR5X 192GB를 달고 250W·공랭으로 동작하며, 카드 한 장에 70B 모델을 올립니다. 내부 벤치마크에서 RTX PRO 6000 Blackwell 시스템보다 와트당·달러당 토큰 처리량이 3.5배 넘게 높았다고 밝혔습니다. 도입 측은 vLLM·OpenAI 호환 API 등 기존 서빙 스택을 그대로 쓸 수 있는지를 가장 중시했습니다.
+- keyword: #SC26 #LPU #AI반도체 #추론인프라 #LPDDR5X #vLLM #HPC
 
-## [ELB for Envoy 활용하기 [3부: mTLS, 요청 제한, xDS 연결 보안]](https://aws.amazon.com/ko/blogs/tech/elb-for-envoy-3/)
-- 회사: AWS
-- 본문 요약: 시리즈 마지막 편으로, 라우팅을 넘어 운영 투입에 필요한 백엔드 mTLS, 요청 제한, 자체 xDS 서버 연결 보안을 다룹니다. AWS가 프록시 기반을 운영해도 어떤 Envoy 설정을 넣을지는 사용자 책임이라는 전제에서, 리스너→필터 체인→라우트→클러스터→엔드포인트 처리 순서와 SNI·SAN 개념부터 정리합니다.
-- 주목할 point: 백엔드 mTLS는 EKS 통합에선 BackendTLSPolicy·clientCertificateRef, 직접 구성에선 transport_socket+파일 기반 SDS로 설정하되 SAN 검증을 빠뜨리면 같은 CA가 서명한 다른 인증서도 통과합니다. 요청 제한은 인입 로컬·외부 RLS 글로벌·사이드카 Pod별 중 보호 대상에 맞게 고르며, 글로벌 제한은 EKS 통합에서 미지원입니다. 자체 xDS는 프록시별 클라이언트 인증서 mTLS와 SAN↔node.cluster 인가, Delta xDS·컨트롤 플레인 라우트 차단이 필요하고, 인증서가 든 설정 ZIP은 KMS 고객 관리형 키와 명시적 Deny로 보호하면서 ZIP 교체로 무중단 갱신합니다.
-- keyword: #ELBforEnvoy #mTLS #RateLimit #xDS #SDS #KMS
+## [100% 커스터마이징 시대, 하나로 통합한 AI 업무 환경](https://blog.afinit.com/integrated-ai-workspace)
+- 회사: 밸런스히어로(어피닛)
+- 본문 요약: AI 업무비서 시리즈 3편입니다. Slack·캘린더·GitHub PR·Jira 티켓을 VS Code 창 하나(스마트폰에서는 Slack)에 통합하고, AI에게 맡긴 일을 '세션' 단위로 관리하는 업무 환경을 만든 과정을 소개합니다. 병목이 옮겨 간 순서대로 서비스 통합, 100개가 넘는 세션의 구조화·우선순위화, Claude/Codex 이중화, 세션 간 소통과 기억, 팀 공용 봇, 개발·테스트·릴리즈 체계의 여섯 장으로 설명합니다.
+- 주목할 point: 통합 기준은 "그 서비스를 보려고 다른 앱을 열어야 하는가"입니다. 세션은 상위/하위로 묶고 네 구역으로 나눠 Focus만 보게 했습니다. 목표는 "Claude로 하던 모든 것을 Codex로도 똑같이"였습니다. 같은 스킬 30개와 메모리·작업 문서를 공유해 엔진 사이에 세션을 통째로 옮길 수 있습니다. 본 작업을 멈추지 않고 묻는 '곁질문', 비용을 줄이는 작업 문서, 이슈 알림을 받아 PR까지 만드는 팀 공용 봇도 다룹니다.
+- keyword: #ClaudeCode #Codex #AI비서 #업무자동화 #Slack #VSCode #팀봇
 
-## [온프레미스 자체 관리 Active Directory로 AWS 데이터베이스 접근 통제와 쿼리 감사, 권한 관리하기](https://aws.amazon.com/ko/blogs/tech/control-and-audit-aws-database-access-with-self-managed-active-directory/)
-- 회사: AWS
-- 본문 요약: 온프레미스 자체 관리 AD의 직원·그룹 정보를 AWS 데이터베이스 접근 통제에 그대로 쓰는 구성을 RDS for SQL Server, Aurora MySQL/PostgreSQL, DocumentDB, ElastiCache for Valkey, DynamoDB 여섯 서비스에 적용해 설명합니다. SQL Server는 AD 보안 그룹을 Windows 인증 로그인으로 등록하고, 나머지 엔진은 연결 브로커가 Windows 호출자 SID·AD 그룹을 검증해 IAM 직무 역할의 STS 임시 자격 증명(세션 태그·SourceIdentity 포함)을 발급하는 방식입니다. 입사·전배·퇴사 반영과 감사 범위까지 가상 환경에서 확인했습니다.
-- 주목할 point: 엔진마다 '접속 신원'과 '데이터 권한 기준'이 달라(SQL Server 데이터베이스 역할, MySQL/PostgreSQL 권한, DocumentDB RBAC, Valkey ACL, DynamoDB 정책·권한 경계) 직원 정보는 하나로 두되 연결은 엔진별로 맞춰야 합니다. 직무 DB 사용자를 공유하는 Aurora·DocumentDB는 감사 로그에 ad_dev 같은 직무명만 남아 개인 식별이 어렵고, Valkey slow log는 전체 감사로 쓸 수 없습니다. AD 변경으로 새 인증은 막아도 기존 토큰·STS 자격 증명·열린 연결은 즉시 회수되지 않으며, 운영에선 IAM Identity Center·Directory Service를 먼저 검토하라고 권합니다.
-- keyword: #ActiveDirectory #IAM #STS #DB접근통제 #감사로그 #Aurora #DynamoDB
+## [데이터맵 제작기: 오픈소스 카탈로그 솔루션 검토부터 직접 구현까지](https://blog.cslee.co.kr/building-a-data-map/)
+- 회사: CSLEE
+- 본문 요약: 한 기관의 데이터가 어디에 있고 어떻게 나뉘는지 지도처럼 보여 주는 '데이터맵'을 만든 과정입니다. 외부 공개용은 수백 건 규모라 정적 파일로 구성했습니다. 내부용은 오픈소스 메타데이터 카탈로그로 PoC를 진행했다가 직접 구현으로 방향을 바꿨습니다. 최종 구성은 가상서버 한 대에 웹서버·앱·DB를 함께 두고 컨테이너는 쓰지 않습니다.
+- 주목할 point: PoC에서 네 가지 문제가 나왔습니다. 검색 인덱스가 최소 세 글자 단위라 한글 두 글자 검색이 안 됐고, 폐쇄망 설치 부담이 컸습니다. 계보 화면은 원하던 지도가 아니었고, 원천 DB에 접속할 수 없어 자동 수집도 쓸 수 없었습니다. 게다가 실제 테이블 수는 예상(수만 개)보다 자릿수가 적은 수천 개였습니다. 그래서 자동 수집은 엑셀 수집서식(행 번호 포함 검증·스냅샷 관리)으로, 검색엔진은 DB 부분 일치 검색(수십만 컬럼도 0.1초 미만)으로 대신했습니다. 공개용 연관선은 믿을 수 있는 것만 남기려고 과감히 줄였습니다.
+- keyword: #데이터맵 #데이터카탈로그 #메타데이터 #PoC #폐쇄망 #한글검색
 
-## [온프레미스 자체 관리 Kerberos와 LDAP으로 AWS 데이터베이스 접근 통제와 쿼리 감사 구성하기](https://aws.amazon.com/ko/blogs/tech/control-and-audit-aws-database-access-with-self-managed-kerberos-and-ldap/)
-- 회사: AWS
-- 본문 요약: 자체 관리 MIT Kerberos와 OpenLDAP을 쓰는 조직이 Aurora MySQL/PostgreSQL, DocumentDB, Valkey, DynamoDB에 접근하는 구성을 설명합니다. Kerberos 티켓으로 신원을 확인하고 LDAPS에서 활성 상태와 직무 그룹(DBA·개발자·분석가)을 읽어, 학습용 연결 브로커가 STS AssumeRole로 직무 역할의 임시 자격 증명을 발급하면 클라이언트가 DB에 직접 접속합니다. 가상 직원으로 입사·전배·퇴사와 쿼리 감사 결과를 확인했습니다.
-- 주목할 point: 다섯 서비스는 Kerberos/LDAP에 직접 연동되지 않고 브로커가 사내 신원과 AWS 역할을 잇는 구조이며, IAM 인증 이후 테이블·키 권한은 엔진 내부(SQL 권한, $external 사용자 매핑, Valkey ACL, DynamoDB IAM 정책)에서 이중으로 인가합니다. LDAP에서 사용자를 잠가도 이미 발급된 STS 자격 증명과 열린 연결은 회수되지 않으므로 '신규 발급 차단'과 '기존 세션 회수'를 구분해 회수 목표 시간을 정해야 하고, 공유 직무 DB 사용자로는 개인별 쿼리 실행자를 특정할 수 없다는 한계를 명시합니다.
-- keyword: #Kerberos #LDAP #STS #IAM인증 #DB접근통제 #pgAudit
+## [AI도 감정이 있을까? 171개의 감정 벡터로 들여다본 Claude의 머릿속](https://blog.kyobodts.co.kr/2026/12/21/ai%eb%8f%84-%ea%b0%90%ec%a0%95%ec%9d%b4-%ec%9e%88%ec%9d%84%ea%b9%8c-171%ea%b0%9c%ec%9d%98-%ea%b0%90%ec%a0%95-%eb%b2%a1%ed%84%b0%eb%a1%9c-%eb%93%a4%ec%97%ac%eb%8b%a4%eb%b3%b8-claude%ec%9d%98-%eb%a8%b8/)
+- 회사: 교보DTS
+- 본문 요약: Anthropic 연구진(Sofroniew et al., 2026)의 Claude Sonnet 4.5 감정 표현 연구를 해설한 글입니다. 연구진은 감정 개념 171개마다 이야기 1,200편을 생성해 잔차 스트림 활성화를 기록했습니다. 감정별 평균에서 전체 평균을 빼고 중립 대화의 주성분(누적 설명 분산 50%) 성분을 제거해 '감정 벡터'를 구했습니다. 이 벡터의 조절 강도를 바꿔 답변과 행동이 어떻게 달라지는지 실험했습니다.
+- 주목할 point: 'loving'·'calm' 벡터를 강화하면 근거 없는 믿음까지 맞장구치는 과도한 동조가 늘고, 'calm'을 약화하면 거친 답변이 늘었습니다. 일반 풀이로는 통과할 수 없게 만든 코딩 과제 7개에서는 'desperate'를 강화하면 보상 해킹이 늘고 'calm'을 강화하면 줄었습니다. 같은 벡터가 과제에 따라 다르게 작용한 셈입니다. 글은 이것이 주관적 감정을 뜻하지는 않으며, 코사인 유사도도 확률이 아니라는 점을 분명히 합니다. NumPy 예제 코드로 벡터 추출·조절 과정을 설명합니다.
+- keyword: #LLM #Claude #해석가능성 #감정벡터 #Sycophancy #RewardHacking #AI안전성
 
-## [신지모루의 AWS Quick 활용 사례: 전산개발팀 업무비서에서 현업이 직접 만드는 AI 업무 도구까지](https://aws.amazon.com/ko/blogs/tech/sinjimoru-aws-quick-erp-workflow-automation/)
-- 회사: AWS
-- 본문 요약: 스마트폰 액세서리 기업 신지모루가 2026년 5월 AWS Data Lab 설계, 6~7월 PoC를 거쳐 8월 AWS Quick을 정식 도입한 사례입니다. ERP 분석의 엑셀 가공·개발 요청 의존, 시스템 간 반복 수작업, 수기 팀 업무관리라는 세 가지 불편에서 출발해, 전산개발팀 업무관리 → 규칙이 분명한 부서 업무 자동화 → 현업이 직접 에이전트·자동화·Quick Apps를 만드는 단계로 확산했습니다.
-- 주목할 point: ERP 데이터는 사내 파이프라인으로 S3에 하루 1~3회 적재해 Glue Data Catalog·Athena·Quick 데이터세트로 연결(운영 DB 직접 조회 부하와 미러링 DB 비용 회피)하고, 공식 커넥터가 없는 시스템은 MCP 서버·API 서버를 직접 만들어 붙였습니다. 오픈마켓 판매중지 소명 업무가 두 팀 45단계에서 6단계로 줄었고, 팀 업무 등록은 주 7건 안팎에서 약 38건으로, 회의록 작성은 약 20분에서 2분으로 단축됐습니다. 도입 전 약관·AI 학습 사용 여부·국외 이전·SOC 2 범위를 검토하고 Cognito 인증을 적용한 점도 참고할 만합니다.
-- keyword: #AWSQuick #MCP #업무자동화 #Athena #ERP #AI에이전트
+## [누구나 만들 수 있는 데이터 모니터링 시스템 구축기](https://medium.com/daangn/%EB%88%84%EA%B5%AC%EB%82%98-%EB%A7%8C%EB%93%A4-%EC%88%98-%EC%9E%88%EB%8A%94-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EA%B5%AC%EC%B6%95%EA%B8%B0-140fcdb302bc)
+- 회사: 당근마켓
+- 본문 요약: (원문 사이트(Medium)가 403을 반환해 원문 확인 불가 — velopers 요약 기반) 앱 새 버전의 행동 이벤트가 12일간 누락됐는데도 파이프라인이 '성공'으로 표시돼 늦게 발견된 일을 계기로 만든 시스템입니다. 쿼리·Airflow·BigQuery·Slack을 연결해 데이터 품질 문제를 주기적으로 탐지합니다. freshness·not_null·uniqueness 검사와 규칙 기반 임계값, Prophet 이상 탐지를 함께 씁니다.
+- 주목할 point: 원문 확인 불가로 세부 내용은 확인하지 못했습니다. 요약에 따르면 MCP 도구를 통해 에이전트가 대화 맥락에서 검사 템플릿·쿼리·메타데이터 초안을 만들고, 사용자 승인을 받아 등록합니다. 8개 팀이 1,239개 검사를 만들었고, 에이전트 제공 후 4개월간 500개 이상의 검사가 추가됐습니다. 최근 4개월간 실제 문제 17건을 탐지했고, CDC 수집 중단 때는 12분 안에 대응을 시작해 38분 안에 수집을 재개했다고 합니다.
+- keyword: #데이터품질 #모니터링 #Airflow #BigQuery #Prophet #MCP #이상탐지
 
-## [말로 설명하면 만들어지는 웹 서비스 — Proxmox 기반 AI-Infra 및 AI-Helper 구축기](https://techblog.yogiyo.co.kr/%EB%A7%90%EB%A1%9C-%EC%84%A4%EB%AA%85%ED%95%98%EB%A9%B4-%EB%A7%8C%EB%93%A4%EC%96%B4%EC%A7%80%EB%8A%94-%EC%9B%B9-%EC%84%9C%EB%B9%84%EC%8A%A4-proxmox-%EA%B8%B0%EB%B0%98-ai-infra-%EB%B0%8F-ai-helper-%EA%B5%AC%EC%B6%95%EA%B8%B0-22efb3131e95)
-- 회사: 요기요
-- 본문 요약: (원문 접근이 차단되어(403) velopers.kr 요약을 바탕으로 작성) 비개발자가 AI로 만든 웹 도구가 개인 PC에서만 돌고, 파일 수정·공유·운영이 끊기며 PC 종료나 담당자 변경 시 서비스가 멈추는 문제를 풀기 위해, 유휴 장비에 Proxmox VE 4-노드 온프레미스 VM 클러스터(AI-Infra)를 만들고 AI-Helper 포털로 생성·배포·공유 흐름을 제공한 사례입니다. Apache Guacamole 웹 콘솔에서 Gemini CLI와 GEMINI.md 템플릿으로 서비스를 만듭니다.
-- 주목할 point: Okta SSO·LDAP/SSSD와 VM별 AllowUsers를 결합한 2단계 Keyless ACL, noVNC의 한글 입출력 제약을 보완한 Guacamole 콘솔, 퍼블릭 클라우드 상시 비용 대신 유휴 장비 재활용을 택했습니다. PBS 증분 백업·중복 제거·30일 보존, 운영계/개발계 노드·VLAN 분리, Default-Deny 네트워크, 미사용 VM 자동 회수로 '인프라 통제'와 '앱 제작 자율성'을 분리했습니다.
-- keyword: #Proxmox #온프레미스 #바이브코딩 #GeminiCLI #SSO #사내플랫폼
+## [AI 마케팅 제품을 만드는 PO의 선택](https://www.madup.com/blog/lever-xpert-po-decisions)
+- 회사: 매드업
+- 본문 요약: 기업용 광고 운영 플랫폼 'LEVER Xpert'를 기획한 PO의 의사결정 이야기입니다. 대행사 마케터는 표를 분석 재료로 쓰고, 인하우스 마케터는 "그래서 다음엔 무슨 소재를 써야 하지?"를 궁금해합니다. 두 페르소나의 차이에서 데이터센터(ETL)와 AI 리포트가 나왔습니다. BigQuery 전송, DB 읽기 권한 같은 VoC가 모두 사내 AI 프로젝트용 데이터 축적이라는 같은 문제였다는 점을 보고 데이터포워더를 만들었습니다.
+- 주목할 point: 챗봇은 성과 판정(정확한 계산)은 코드로, 상황 해석·조치 제안은 점차 AI에 맡겨 근거와 함께 보여 줍니다. 예산 변경·캠페인 목표 조정은 반드시 마케터 승인을 거치게 했습니다. 실제 233개 사례로 마케터 노하우 반영 여부를 비교한 실험에서는 답변이 97% 달라졌지만, 노하우 반영 답변이 더 낫다는 평가는 48.5%로 사실상 무승부였습니다. 이후 노하우 1천여 건을 상황·조치·적용 조건으로 분류하고 계정 변경 이력을 함께 참고하도록 바꿨습니다.
+- keyword: #프로덕트매니지먼트 #AI리포트 #마케팅테크 #ETL #BigQuery #챗봇 #암묵지
 
-## [n8n 자동화를 실무에 쓰려면? 웹 페이지·워크플로 품질·도구 연결](https://insight.infograb.net/blog/2026/12/18/n8n-automation-in-practice/)
-- 회사: 인포그랩
-- 본문 요약: n8n 자동화를 실무에 쓸 때 생기는 세 가지 문제(담당자가 결과를 보고 승인할 웹 페이지 부재, 사람마다 다른 AI 생성 워크플로 품질, n8n만으로 어려운 작업의 도구 연결)와 인포그랩의 n8n 운영 관리 플랫폼 Nelper로 푼 방법을 정리했습니다. 승인 대기 목록처럼 사람이 판단하는 단계가 있는 자동화에는 현황·조건 입력·승인·결과 파일 웹 페이지가 필요하다고 봅니다.
-- 주목할 point: Nelper 페이지 기능(Beta)은 AI로 만든 HTML을 올리면 버튼별 호출 워크플로를 찾아 표시하고, 공개 범위·승인자 지정 → 실데이터 미리보기 승인 → 공유 순으로 게시하며, 격리된 영역에서 실행돼 로그인 정보를 읽지 못합니다. 버튼 클릭은 페이지 전용 키로 서명한 JWT로 n8n 웹훅에 전달돼 워크플로가 실행자 신원을 검증합니다. 워크플로 라이브러리(정식 출시)는 동료 워크플로를 설명과 함께 모으고 시크릿을 걸러 공유하며, MCP 도구 4개로 AI가 사내 예시를 참고해 Code 노드 남용을 줄이게 합니다. RAG 챗봇·보고서 생성·사내 LLM 구성 예시도 다룹니다.
-- keyword: #n8n #워크플로자동화 #MCP #JWT #RAG #LLM
-
-## [[GitHub / microsoft/Agensh] — 1,024 에이전트 비동기 협업을 구현하는 분산 하네스, Agensh 아키텍처 분석](https://blog.megazone.io/2026/12/18/github-microsoft-agensh-1024-%ec%97%90%ec%9d%b4%ec%a0%84%ed%8a%b8-%eb%b9%84%eb%8f%99%ea%b8%b0-%ed%98%91%ec%97%85%ec%9d%84-%ea%b5%ac%ed%98%84%ed%95%98%eb%8a%94-%eb%b6%84%ec%82%b0/)
-- 회사: 메가존클라우드
-- 본문 요약: Microsoft가 MIT 라이선스로 공개한 Agensh 저장소를 분석한 글입니다. Agensh는 중앙 오케스트레이터 없이 Gitea(공유 작업공간)·Mattermost(메시지)·DeLM 기반 공유 컨텍스트 위에서 에이전트들이 컨텍스트 수집 → 하위 작업 청구 → 실행 → 검증 → 병합 루프를 비동기로 반복하는 탈중앙 하네스로, Copilot·Codex·Claude Code·Pi를 백엔드로 수용하고 core/·skills/·tasks/ 구조와 재현 가이드(REPRODUCE.md)를 제공합니다.
-- 주목할 point: 무인터넷·6시간 예산의 ProgramBench 최난도 5개 과제 평균 통과율이 1 에이전트 19.31%에서 128 에이전트 28.78%로 올랐고, Pandoc 테스트에서는 1,024 에이전트 55.06%로 수확 체감이 나타나 1.5 버전은 16에이전트·6시간 같은 제어된 예산의 파레토 효율을 전면에 둡니다. 동시 접근에 따른 Gitea·Mattermost 부하, 머지 충돌, 백엔드 CLI 인증·비용 통제가 리스크이며, 실무에서는 4~16 에이전트부터 단계적으로 확장하고 브랜치 보호·테스트 게이트·시크릿 격리를 갖추라고 권합니다.
-- keyword: #멀티에이전트 #Agensh #AI에이전트 #코딩에이전트 #오픈소스 #벤치마크
-
-## [[행사스케치] 국방 AI 활용을 위한 기반을 만듭니다 : K-DEX 2026 대한민국 국제지상군방위산업전](https://blog.naver.com/n_cloudplatform/224522040205)
-- 회사: 네이버 클라우드 플랫폼
-- 본문 요약: 12월 8~11일 킨텍스에서 열린 K-DEX 2026에 'THE AI FACTORY FOR DEFENSE' 부스로 참가해 중앙 AI 데이터센터 중심의 국방 AI 인프라를 소개한 행사 후기입니다. 중앙 AI 데이터센터, 국방 특화 AI 기술, 데이터 온톨로지 플랫폼, 국방 AI 생태계 네 개 체험 존으로 구성됐습니다.
-- 주목할 point: 중앙에서 AI를 공급하고 현장 데이터로 다시 개선하는 순환 구조와, 군 현장 요구를 검증·반영하는 FDE(전방 배치 엔지니어) 운영이 핵심입니다. 영상·음성·문서를 함께 다루는 옴니모델, 3D 디지털트윈, VLA 기반 군집 드론 16대가 총지휘관·분대장 역할로 나눠 수색 구역을 실시간 재배분하는 데모를 선보였고, 데이터 패브릭으로 흩어진 군 데이터를 연결한 뒤 온톨로지로 지휘결심용 지식체계를 만드는 플랫폼도 소개했습니다.
-- keyword: #국방AI #AI데이터센터 #온톨로지 #VLA #군집드론 #FDE
-
-## [뱅크샐러드, 마이데이터로 금융 혜택 찾아주는 '2026 머니리포트' 공개](https://corp.banksalad.com/blog/news/bs1506/)
-- 회사: 뱅크샐러드
-- 본문 요약: 마이데이터를 기반으로 올해 1월 1일부터 조회 전날까지의 자산·부채·소비 흐름을 보여 주는 '2026 머니리포트' 출시 보도자료입니다. 월별 순자산 변화와 또래 대비 위치, 고정비(보험료·통신비·OTT 정기결제)와 최다 소비 카테고리의 연간 합계·결제 횟수를 분석해 보여 줍니다.
-- 주목할 point: 연말정산 공제, 여유자금 이자받기, 안 쓴 구독 점검 등 놓친 금융 혜택을 최대 3건 제안하고, 1년 금융 생활을 65가지 회사 유형으로 분류하며, 대출 이자·보험료·통신비 조정 시 내년에 남길 수 있는 금액도 미리 보여 줍니다. 별도 신청 없이 앱·웹에서 확인할 수 있습니다.
-- keyword: #마이데이터 #머니리포트 #개인금융 #핀테크 #보도자료
-
-## [뱅크샐러드, 대출 비교 서비스 고객에 우대금리 제공…고객 금융 부담 완화](https://corp.banksalad.com/blog/news/bs1505/)
-- 회사: 뱅크샐러드
-- 본문 요약: 12월 31일까지 대출 비교 서비스로 대출을 조회·실행한 고객에게 제휴 금융사(교보SBI저축은행, BNK저축은행, 한국캐피탈 등 5개사)와 함께 우대금리를 제공한다는 보도자료입니다. 신용대출 0.2~0.6%p, 주택담보대출 최대 2%p, 자동차담보대출 0.6%p 우대금리가 적용됩니다.
-- 주목할 point: 8월부터 제휴 금융사 상품 선택 시 별도 신청 없이 금리가 인하되는 방식으로 운영해 왔고, 서비스 출시 후 총 이자 절감액은 연 기준 3,524만 원이라고 밝혔습니다. 마이데이터 기반으로 신용점수 구간의 최저 금리 상품을 추천하며 제휴사를 늘릴 계획입니다.
-- keyword: #대출비교 #우대금리 #마이데이터 #핀테크 #보도자료
+## [오디언스 엔진을 떠받치는 데이터 인프라](https://techblog.musinsa.com/%EC%98%A4%EB%94%94%EC%96%B8%EC%8A%A4-%EC%97%94%EC%A7%84%EC%9D%84-%EB%96%A0%EB%B0%9B%EC%B9%98%EB%8A%94-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%9D%B8%ED%94%84%EB%9D%BC-23c87b953ad7)
+- 회사: 무신사
+- 본문 요약: (원문 사이트(Medium)가 403을 반환해 원문 확인 불가 — velopers 요약 기반) 1,640만 명 규모의 오디언스를 계산하는 셀프호스팅 ClickHouse 단일 클러스터에서 배치·실시간 적재·분석 쿼리가 섞여 자원 경합과 OOM이 반복됐습니다. 이를 SharedMergeTree 기반 ClickHouse Cloud(서울 리전)로 옮겨 스토리지를 공유하고 워크로드별로 컴퓨팅을 분리했습니다.
+- 주목할 point: 원문 확인 불가로 세부 내용은 확인하지 못했습니다. 요약에 따르면 실시간 적재는 ClickPipes·Raw 테이블·Materialized View로 재구성했고, PostgreSQL 연동은 Airflow의 Parquet 적재로 바꿨습니다. 기존 파이프라인과 병렬 운영하면서 행 수·집계값을 검증해 단계적으로 전환했습니다. PoC에서 복잡한 한 달 조건 오디언스를 30초 안에 계산했고, 215억 행 기준 스토리지는 약 2,901GiB에서 약 1,400GiB로 줄어들 것으로 추산됩니다.
+- keyword: #ClickHouse #OLAP #데이터인프라 #클라우드이관 #ClickPipes #Airflow #Terraform
