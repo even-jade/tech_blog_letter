@@ -1,77 +1,86 @@
-<!-- 이 파일은 posts/2026-12-29.md의 사본입니다. 자동 생성됨. -->
-# 2026-12-29 기술 블로그 모음
+<!-- 이 파일은 posts/2026-12-30.md의 사본입니다. 자동 생성됨. -->
+# 2026-12-30 기술 블로그 모음
 
-## [MAB로 빠르게 실험하고 확률적으로 배포하기](https://tech.channel.io/kr/articles/alf-multi-armed-bandit-74a7ce10)
-- 회사: 채널톡
-- 본문 요약: A/B Test로 AI 에이전트 ALF의 개선 효과를 측정하게 됐지만, 그만큼 전체 배포까지 기다리는 시간이 길어졌습니다. 이 글은 이 문제를 Multi-Armed Bandit(MAB)과 Thompson Sampling으로 푼 과정입니다. 해결률을 Beta 분포로 두고, 분포에서 뽑은 값이 큰 엔진에 유저챗을 배정합니다. 시뮬레이션(해결률 60% vs 66%, 3,000건)에서 고정 50:50 A/B의 Regret은 90건, Thompson Sampling은 20건으로 네 전략 중 가장 작았습니다. 채널(고객사)마다 데이터가 적은 B2B 환경이라, 채널 관측값과 전체 평균을 섞는 계층 모형(λ = τ²/(τ²+v))으로 채널별 "새 엔진이 더 좋을 확률"을 계산해 그 확률을 배정 비중으로 씁니다.
-- 주목할 point: 해결 여부가 늦게 확정되는 환경이라 배치 방식으로 바꾸고 안전장치를 뒀습니다. 비중은 5~95%로 묶고, 전날 17시까지 인입된 건만 집계하며, 진행 중인 유저챗은 엔진을 바꾸지 않습니다. 결정적 알고리즘인 UCB1 대신 Thompson Sampling을 고른 이유도 있습니다. 업데이트가 늦어져도 확률적 배정 덕분에 탐색이 유지되기 때문입니다. 초기에는 해결률이 더 낮았던 새 엔진은 실험을 멈추지 않은 채 개선됐고, 10%에서 시작한 비중이 약 2주 만에 채널 세 곳 중 두 곳에서 절반을 넘었습니다.
-- keyword: #MAB #ThompsonSampling #계층모형 #ABTest #AI에이전트
+## [잘 돌고 있다면서요? 당근의 MySQL CDC 재구축기](https://medium.com/daangn/%EC%9E%98-%EB%8F%8C%EA%B3%A0-%EC%9E%88%EB%8B%A4%EB%A9%B4%EC%84%9C%EC%9A%94-%EB%8B%B9%EA%B7%BC%EC%9D%98-mysql-cdc-%EC%9E%AC%EA%B5%AC%EC%B6%95%EA%B8%B0-e16cd7abe752)
+- 회사: 당근마켓
+- 본문 요약: (원문(medium.com) 접속이 차단되어 velopers.kr 요약을 기반으로 작성) 장애 없이 "잘 돌던" MySQL CDC 파이프라인을 Flink 기반으로 재구축하며 스키마 변경, 상태 관리, NULL 처리 등에서 생기던 정합성 문제를 해결한 과정을 소개합니다. BigQuery 실시간 view와 멱등 머지(merge)를 도입해 비용과 운영 복잡도를 낮췄습니다.
+- 주목할 point: 장애 알림이 없다고 데이터가 맞는 것은 아니라는 문제의식에서 출발한 재구축기입니다. 원문을 직접 확인하지 못해 세부 수치와 구현은 원문에서 확인이 필요합니다.
+- keyword: #MySQL #CDC #ApacheFlink #BigQuery #데이터정합성
 
-## [신뢰할 수 있는 성능 벤치마크 설계](https://www.cubrid.com/blog/3852249)
-- 회사: 큐브리드
-- 본문 요약: CUBRID 11.5의 야간 벤치마크(Join Order Benchmark, 쿼리 113개 실행 시간 합계)에서 새 빌드가 2.84% 느려졌을 때, 이것이 우연인지 실제 회귀인지 판단하는 방법을 다룹니다. 측정이 흩어진 정도(CV)를 먼저 줄였습니다. CPU와 메모리를 같은 NUMA 묶음에 고정하자 쿼리별 CV 중앙값이 2.86%에서 0.90%로 내려갔습니다. 데이터는 항상 같은 행 순서로 적재해 통계와 실행 계획이 흔들리지 않게 했습니다. 빌드마다 세 번 측정하면 엔진이 그대로일 때 합계 차이는 95% 확률로 약 ±1.6% 안에 듭니다.
-- 주목할 point: 2.84%는 이 범위를 벗어났습니다. 트레이스로 보니 인덱스 스캔 밖의 시간이 30% 늘었고, 조인이 많은 쿼리일수록 더 느려졌습니다. 이를 따라가 원인을 찾았는데, 중첩 루프 조인에 넣은 prefetch 기능(디스크 기준으로는 47% 단축)이 데이터가 메모리에 있을 때는 CPU 명령어만 58% 늘린 것이었습니다. 또 합계가 20.5% 줄어든 빌드에서도 10개 쿼리는 5% 이상 느려졌습니다. 합계만 보지 말고 쿼리별 기록을 남겨야 하는 이유입니다.
-- keyword: #벤치마크 #성능회귀 #CUBRID #변동계수 #쿼리옵티마이저
+## [“But the Job Is Running Fine”: Rebuilding MySQL CDC at Karrot](https://medium.com/daangn/but-the-job-is-running-fine-rebuilding-mysql-cdc-at-karrot-9f75b8105a8c)
+- 회사: 당근마켓
+- 본문 요약: (원문(medium.com) 접속이 차단되어 velopers.kr 요약을 기반으로 작성) 위 MySQL CDC 재구축기의 영문판입니다. 무장애 상태였지만 데이터 불일치가 있던 기존 파이프라인을 Flink 기반 MySQL CDC로 다시 만들고, BigQuery 뷰와 멱등 병합으로 실시간성, PII 통제, 비용 최적화를 함께 달성했습니다.
+- 주목할 point: 개인정보(PII) 통제를 CDC 파이프라인 설계 요구사항에 포함했다는 점이 국문판 요약과 함께 강조됩니다. 원문 확인 불가.
+- keyword: #CDC #ApacheFlink #BigQuery #PII #Karrot
 
-## [글로벌 US 쿠폰 첫 오픈 준비기, 부하 테스트로 정합성 문제를 찾기까지](https://oliveyoung.tech/2026-12-29/global-coupon-load-test-consistency-1/)
+## [백엔드 개발자로 일하다가 AI 커넥터 팀까지 맡게 된 이야기](https://medium.com/miridih/%EB%B0%B1%EC%97%94%EB%93%9C-%EA%B0%9C%EB%B0%9C%EC%9E%90%EB%A1%9C-%EC%9D%BC%ED%95%98%EB%8B%A4%EA%B0%80-ai-%EC%BB%A4%EB%84%A5%ED%84%B0-%ED%8C%80%EA%B9%8C%EC%A7%80-%EB%A7%A1%EA%B2%8C-%EB%90%9C-%EC%9D%B4%EC%95%BC%EA%B8%B0-828ce7f26d87)
+- 회사: 미리디
+- 본문 요약: (원문(medium.com) 접속이 차단되어 velopers.kr 요약을 기반으로 작성) ChatGPT·Claude 안에서 미리캔버스 디자인을 생성·편집하는 AI 커넥터 팀의 운영 방식을 소개합니다. 사용자 원문 보존과 템플릿 품질 유지를 위해 LLM이 맡을 부분과 디자인 엔진이 맡을 부분의 역할을 분리했습니다.
+- 주목할 point: 백엔드 개발자가 AI 커넥터 팀 리드로 역할을 넓히며 겪은 조직·설계 이야기입니다. 원문 확인 불가.
+- keyword: #AI커넥터 #LLM #ChatGPT #Claude #MCP
+
+## [AI가 원티드에 정문으로 들어오게 하기](https://medium.com/wantedjobs/ai%EA%B0%80-%EC%9B%90%ED%8B%B0%EB%93%9C%EC%97%90-%EC%A0%95%EB%AC%B8%EC%9C%BC%EB%A1%9C-%EB%93%A4%EC%96%B4%EC%98%A4%EA%B2%8C-%ED%95%98%EA%B8%B0-ffde692a72df)
+- 회사: 원티드
+- 본문 요약: (원문(medium.com) 접속이 차단되어 velopers.kr 요약을 기반으로 작성) 사내 통합 계정 OneID를 OAuth 2.1·OIDC 기반 인가 서버로 확장해, AI 에이전트가 사용자 데이터에 접근하는 경로를 정식 인가 흐름으로 통제한 사례입니다. MCP 연동을 위해 토큰 폐기, 범위(scope) 제한, 재사용 방지 등의 보안 설계를 적용했습니다.
+- 주목할 point: AI가 스크래핑 같은 "뒷문" 대신 인가된 "정문"으로 들어오게 한다는 관점이 핵심입니다. 원문 확인 불가.
+- keyword: #MCP #OAuth2.1 #OIDC #인가서버 #AI에이전트
+
+## [AI 에이전트로 만든 인프라 요청 자동화](https://techblog.yogiyo.co.kr/ai-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%EB%A1%9C-%EB%A7%8C%EB%93%A0-%EC%9D%B8%ED%94%84%EB%9D%BC-%EC%9A%94%EC%B2%AD-%EC%9E%90%EB%8F%99%ED%99%94-74357d9b43ee)
+- 회사: 요기요
+- 본문 요약: (원문 접속이 차단되어 velopers.kr 요약을 기반으로 작성) 반복되는 인프라 요청을 AI 에이전트와 폴러(poller)로 나눠 처리해 PR 생성까지 자동화한 사례입니다. 사실 확인은 AI가 아닌 코드로 하고, 승인과 실제 반영은 SRE 리뷰로 유지했습니다.
+- 주목할 point: AI에게 맡길 일(초안·PR 작성)과 결정적으로 처리할 일(검증·승인)을 명확히 분리한 설계입니다. 원문 확인 불가.
+- keyword: #AI에이전트 #SRE #Kubernetes #인프라자동화 #GitOps
+
+## [Medallion 아키텍처로 QA 데이터 파이프라인 만들기: 알림과 대시보드로 살펴보는 데이터 재사용](https://techblog.lycorp.co.jp/ko/medallion-qa-test-data)
+- 회사: 라인
+- 본문 요약: LINE의 공통 라이브 스트리밍 플랫폼(LIVE Platform) 일일 자동화 테스트 결과에 Medallion 아키텍처를 적용한 PoC입니다. Bronze는 GitHub Actions 아티팩트 ZIP을 수정 없이 오브젝트 스토리지에 보관하고 manifest에 출처·검증 정보를 기록한 뒤 Pulsar로 수집 완료를 알립니다. Silver는 JUnit XML에서 테스트 이름·상태·소요 시간 같은 공통 정보를 추출하면서 원본 ZIP 위치, 해시, 내부 파일 경로 등 원본 연결 정보를 함께 저장합니다. Gold는 이 Silver 데이터를 Platform QA 공통 포맷의 Slack 알림과 OpenSearch 대시보드로 재사용합니다.
+- 주목할 point: 해석할 수 없는 데이터를 정상 결과로 만들지 않고, 로그와 개별 테스트의 관계를 파일명·시각으로 추정하지 않는 원칙을 뒀습니다. 결과에서 원본으로 되돌아갈 수 있게 해 향후 AI 분석의 근거 추적까지 염두에 둔 설계입니다.
+- keyword: #Medallion #데이터레이크 #QA #GitHubActions #Pulsar #OpenSearch
+
+## [AWS 환경에서의 양자 내성 암호(PQC) 전환 가이드](https://aws.amazon.com/ko/blogs/tech/post-quantum-cryptography-migration-on-aws/)
+- 회사: AWS
+- 본문 요약: AWS 환경을 양자 내성 암호(PQC)로 전환하는 과정을 3단계로 정리합니다. 1단계는 AWS Config 등으로 키·인증서·TLS 종단 지점을 식별해 cBOM(CycloneDX)으로 인벤토리화하고, 보호 기간과 HNDL(Harvest Now, Decrypt Later) 위험으로 우선순위를 정합니다. 2단계는 저장 중·전송 중 암호화에 PQC를 적용한 다섯 가지 검증 사례로, 예를 들어 ALB 리스너에 PQ 보안 정책(ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09)을 적용해 X25519MLKEM768 하이브리드 키 교환을 OpenSSL 3.5로 확인합니다. 3단계는 cBOM과 AWS Config·CloudWatch로 전환 현황을 지속 관리합니다.
+- 주목할 point: 키 교환만 ML-KEM으로 바꿔도 인증서가 RSA인 채로 HNDL 위협을 완화할 수 있고, ML-KEM 미지원 클라이언트는 기존 X25519로 연결돼 호환성이 유지됩니다. NIST IR 8547 일정(2030년 이후 deprecated, 2035년 이후 disallowed)을 기준으로 단계적 전환을 권장합니다.
+- keyword: #PQC #ML-KEM #ML-DSA #cBOM #ALB #보안
+
+## [병원 EMR 연동은 왜 실시간 MQTT를 두고 폴링으로 돌아갔을까?](https://boostbrothers.github.io/2026-12-30-ddocdoc-agent/)
+- 회사: 비브로스
+- 본문 요약: 병원 PC에서 EMR과 똑닥 서버를 잇는 Windows 프로그램 '똑닥 에이전트'는 2024년 MQTT(QoS 1, 서버 아웃박스·로컬 파일 저장·재전송)로 실시간 연동을 만들었지만, 2025년 클라우드 EMR용 세 번째 연동 방식이 생기면서 운영할 방식을 줄이기 위해 2026년 HTTP 폴링으로 되돌렸습니다. MQTT·HTTP 듀얼모드로 병원을 단계적으로 옮긴 뒤 9월 HTTP 전용으로 릴리스했고, 별도로 돌던 태블릿 에이전트도 8단계 시작 과정을 갖춘 오케스트레이터 아래 모듈로 통합했습니다.
+- 주목할 point: 필드 테스트에서 이미 끝난 예약에 대한 벌크 API의 400 응답이 반복되며 새 일감이 막히는 문제를 겪었고, 서버가 "다시 보낼 필요 없음"을 성공으로 응답하도록 바꿨습니다. "통신 방식보다 상태와 책임을 어디에 둘지(SSoT)를 먼저 정하라"는 결론이 인상적입니다.
+- keyword: #MQTT #폴링 #EMR #멱등성 #dotnet #SSoT
+
+## [올리브영 미국 첫 매장의 정산 시스템을 6개월 동안 구축하며 내린 결정들](https://oliveyoung.tech/2026-12-30/oliveyoung-global-settlement-system-us-store-launch/)
 - 회사: 올리브영
-- 본문 요약: 올리브영 미국 온·오프라인 공통 글로벌 쿠폰 코어 엔진의 오픈 전 부하 테스트 1편입니다. 읽기 API(Display/Validate)는 k6와 nGrinder로 처리량 한계를 찾았습니다. 인스턴스 3개 기준으로 N TPS와 1.5N TPS(요청 비율 조정 후)는 통과했고, 2N TPS에서는 타임아웃이 났습니다. 병목은 Redis·DB가 아니라 ECS CPU(평균 70~74%, 피크 99.99%)였습니다. Display가 캐시를 먼저 채우면 Validate의 OpenSearch 호출이 줄어 CPU가 40~47%로 내려가는 것도 확인했습니다.
-- 주목할 point: 쓰기 API는 Redis를 동기로 갱신해 200 OK를 주고 DB 기록은 코루틴에 맡깁니다. 이 구조에서 사용→취소 순서가 DB에서 뒤집히는 정합성 오류가 정상 흐름에서도 12~19% 발생했습니다. 취소 대기를 15초로 늘려도 마찬가지였습니다. DB와 커넥션 풀에는 여유가 있었습니다. 애플리케이션 CPU가 모자라 DB 쓰기 하나가 3분 30초 걸린 사례도 있었습니다. 결론은 "대기 시간을 늘리는 대신 실행 순서를 제어해야 한다"는 것이고, 다음 편에서 Semaphore Lock을 다룰 예정입니다. 시나리오 작성과 분석 초안에 Claude Code와 Datadog MCP를 활용했습니다.
-- keyword: #부하테스트 #k6 #nGrinder #데이터정합성 #Redis
+- 본문 요약: 2026년 5월 문을 연 올리브영 미국 첫 매장의 정산 시스템을 약 6개월간 구축한 경험입니다. 데이터 특성에 따라 수집 방식을 나눠, 입고 확정마다 생기는 매입 데이터는 MSK로, 하루치가 모여야 계산되는 재고 데이터는 S3·Airflow로, 여러 영역이 함께 쓰는 매출 데이터는 S3에 두고 Athena로 조회합니다. 전표 생성·검증 흐름은 공통화했습니다.
+- 주목할 point: 서머타임, 주마다 다른 Sales Tax, CRV·CBE 같은 미국 특유의 요건을 상품 단위로 연결해 처리했고, POS·현금 마감·해외 PG(Webhook 후 API로 리포트 다운로드) 데이터를 대사해 불일치는 시스템이 임의 처리하지 않고 담당자가 확인한 뒤에만 일 마감을 확정합니다.
+- keyword: #정산 #MSK #Airflow #Athena #S3 #대사
 
-## [인터넷에 공개하지 않고 Azure Managed Grafana에서 AKS 내부 ClickHouse 조회하기](https://blog.megazone.io/2026/12/29/%ec%9d%b8%ed%84%b0%eb%84%b7%ec%97%90-%ea%b3%b5%ea%b0%9c%ed%95%98%ec%a7%80-%ec%95%8a%ea%b3%a0-azure-managed-grafana%ec%97%90%ec%84%9c-aks-%eb%82%b4%eb%b6%80-clickhouse-%ec%a1%b0%ed%9a%8c%ed%95%98/)
+## [증정 행사 검색을 percolate 쿼리에서 일반 문서 검색으로 바꾸기까지](https://oliveyoung.tech/2026-12-30/gift-promotion-search-percolate-to-document/)
+- 회사: 올리브영
+- 본문 요약: 미국 매장용 증정 행사 시스템에서 장바구니에 맞는 행사를 찾기 위해 OpenSearch percolate 쿼리를 먼저 택했지만, 부하 테스트에서 요청이 늘수록 지연이 커지는 것을 확인하고 행사 조건을 일반 필드로 색인하는 일반 문서 검색으로 전환했습니다. 200건·5건 매칭 시나리오 모두에서 일반 검색의 지연이 더 낮았습니다.
+- 주목할 point: 태스크당 CPU·메모리 2배 상향으로 최고 요청량이 분당 29,781건→36,387건(+22%)이 된 뒤 병목이 OpenSearch로 옮겨갔고, 수백 건 문서 인덱스의 샤드를 primary 5·replica 1에서 primary 1·replica 2로 바꿔 분당 50,304건(+38%), 타임아웃 225건→0건을 달성했습니다. 블랙프라이데이 첫날에도 P99 30ms 안팎을 유지했고, 높은 처리량 뒤에 숨은 빈 응답을 의심하라는 교훈을 남깁니다.
+- keyword: #OpenSearch #percolate #부하테스트 #샤드 #검색
+
+## [GitHub (microsoft/Agensh) — 중앙 오케스트레이터 없이 1,024 에이전트 확장, 분산 멀티에이전트 하네스 내부 설계 분석](https://blog.megazone.io/2026/12/30/github-microsoft-agensh-%ec%a4%91%ec%95%99-%ec%98%a4%ec%bc%80%ec%8a%a4%ed%8a%b8%eb%a0%88%ec%9d%b4%ed%84%b0-%ec%97%86%ec%9d%b4-1024-%ec%97%90%ec%9d%b4%ec%a0%84%ed%8a%b8-%ed%99%95%ec%9e%a5/)
 - 회사: 메가존클라우드
-- 본문 요약: AKS 내부 ClickHouse에 공인 IP를 주지 않고 Azure Managed Grafana에서 조회하는 절차입니다. 핵심은 연결을 시작하는 주체가 사용자가 아니라 Grafana라는 점입니다. 구성 순서는 다음과 같습니다.
-  - Service 어노테이션으로 내부 로드 밸런서(ILB)와 Private Link Service(PLS)를 함께 만듭니다.
-  - Grafana에서 Managed Private Endpoint를 요청하고 PLS에서 승인합니다.
-  - ClickHouse 플러그인을 HTTP 프로토콜 + Secure connection + 8443 포트로 설정합니다.
+- 본문 요약: 마이크로소프트가 MIT 라이선스로 공개한 멀티에이전트 하네스 Agensh를 분석합니다. Gitea(공유 작업공간), Mattermost(메시징), DeLM 기반 공유 컨텍스트를 결합해 최대 1,024개 에이전트가 중앙 오케스트레이터 없이 "컨텍스트 수집 → 하위 태스크 선점 → 실행·검증 → 비동기 병합" 루프를 돌며, Copilot·Codex·Claude Code·Pi를 백엔드로 지원합니다. 저장소는 core/·skills/·tasks/ 3계층이고 ProgramBench·DeepSWE-Hard 재현 절차를 제공합니다.
+- 주목할 point: 동일 에이전트-시간 예산(예: 단일 96시간 vs 16에이전트×6시간)에서 비용·시간 대비 성능의 파레토 프론티어를 끌어올리고, 팀 규모가 커질수록 특화 역할이 자생적으로 형성된다는 점을 짚습니다. 운영 인프라·비용 트레이드오프도 함께 정리했습니다.
+- keyword: #멀티에이전트 #Agensh #AI에이전트 #ProgramBench #LLM
 
-  각 단계는 EndpointSlice 확인과 `curl --resolve`로 구간별로 검증합니다.
-- 주목할 point: 대시보드와 보고서의 요청 수가 한 건씩 어긋나는 원인을 chDB로 직접 재현했습니다. Grafana의 `$__timeFilter`는 종료 시각을 포함하므로, 인접 구간을 더하면 경계 시각의 행이 중복됩니다. 시작 이상·종료 미만으로 맞추라고 권합니다. 이 밖에 볼 만한 내용:
-  - ILB·PLS NAT·MPE 세 사설 주소의 역할 구분
-  - readonly 계정에서 max_execution_time 설정이 실패하는 문제
-  - WITH FILL이 수집 중단 구간까지 0으로 채울 수 있다는 주의점
-  - 증상별 점검 표
-- keyword: #Azure #PrivateLink #Grafana #ClickHouse #AKS
-
-## [Azure OpenAI PTU 사용률이 100%를 넘었는데 왜 429 오류가 발생하지 않을까?](https://blog.megazone.io/2026/12/29/azure-openai-ptu-%ec%82%ac%ec%9a%a9%eb%a5%a0%ec%9d%b4-100%eb%a5%bc-%eb%84%98%ec%97%88%eb%8a%94%eb%8d%b0-%ec%99%9c-429-%ec%98%a4%eb%a5%98%ea%b0%80-%eb%b0%9c%ec%83%9d%ed%95%98%ec%a7%80-%ec%95%8a/)
+## [Azure Functions Hosted Skills — 이벤트 기반 서버리스에 AI 추론을 결합하는 마크다운 우선 아키텍처](https://blog.megazone.io/2026/12/30/azure-functions-hosted-skills-%ec%9d%b4%eb%b2%a4%ed%8a%b8-%ea%b8%b0%eb%b0%98-%ec%84%9c%eb%b2%84%eb%a6%ac%ec%8a%a4%ec%97%90-ai-%ec%b6%94%eb%a1%a0%ec%9d%84-%ea%b2%b0%ed%95%a9%ed%95%98%eb%8a%94/)
 - 회사: 메가존클라우드
-- 본문 요약: PTU 사용률, 모델이 반환한 429, APIM이 호출자에게 보낸 최종 429를 분리해서 봐야 하는 이유를 가상 시계열로 설명합니다. 사용률이 100%를 넘은 순간에 새 요청이 없었다면 429는 나지 않습니다. 모델 429를 APIM이 재시도해 감추면 최종 429는 0이 됩니다. 사용률이 낮은데도 APIM 호출 제한 정책(RateLimitExceeded)이 먼저 차단하면 최종 429가 발생합니다. 같은 경로를 봐도 분모에 따라 429 비율이 6.98%가 되기도 하고 0%가 되기도 합니다.
-- 주목할 point: Python으로 로컬 HTTP 실험을 했습니다. 100ms 대기 후 재시도하자 성공률은 92.5%에서 100%로 올랐습니다. 대신 모델 호출이 7.5% 늘고 P95가 3.4ms에서 102.9ms로 뛰었습니다. 재시도가 5건뿐이면 P95는 5ms로 낮지만 P99는 105ms였습니다. "최종 429 0건, P95 낮음"이라는 보고만으로는 간헐적 지연을 놓칠 수 있다는 뜻입니다. SDK와 APIM 재시도가 겹치면 모델 호출이 최대 6회가 된다는 점도 짚습니다. Azure CLI 메트릭 조회와 KQL 쿼리 예시도 함께 제공합니다.
-- keyword: #AzureOpenAI #PTU #429 #APIM #재시도
+- 본문 요약: 프리뷰로 공개된 Azure Functions Hosted Skills는 YAML 프런트매터와 자연어 지시문을 담은 .agent.md 파일 하나를 Azure Function 하나에 매핑해, HTTP·타이머·큐·Event Grid·Service Bus·Kafka 등 기존 트리거 위에서 LLM 추론을 실행합니다. SKILL.md 재사용 스킬, 원격·커넥터 MCP 서버, 샌드박스 코드 실행, 커스텀 파이썬 도구(@tool)를 조립할 수 있고 Flex Consumption·관리 ID·VNet·Application Insights를 그대로 활용합니다.
+- 주목할 point: 필자의 판정은 'Assess'로, 프리뷰 사양 변동과 정량 성능·비용 데이터 부재, HTTP 스트리밍 함수만 지원(비스트리밍 혼용 불가) 등의 제약 때문에 timeout·권한·비용을 PoC로 검증하라고 권합니다.
+- keyword: #Azure #AzureFunctions #서버리스 #MCP #LLM
 
-## [[클로바 시선 #61] 무엇을 선택하고 어떻게 조합할까: 이미지 생성 모델 학습 레시피](https://blog.naver.com/n_cloudplatform/224535653790)
+## [개인정보위 AI 에이전트 안내서 핵심 요약: 법적 리스크 줄이는 실무 체크리스트](https://techblog.ahnlabcloudmate.com/pipc-ai-agent-privacy-guide/)
+- 회사: 클라우드메이트
+- 본문 요약: 개인정보보호위원회가 12월 28일 발표한 '에이전틱 AI 개인정보 처리 안내서'를 이용자·고객센터 팀장·개인정보 보호 담당자·개발/보안 담당자 네 사람의 질문으로 풀어 설명하고, AI 에이전트 도입 전 확인할 16가지 기업용 체크리스트를 제시합니다. 핵심은 AI가 스스로 판단했더라도 책임은 사업자에게 있고, 맡긴 일에 꼭 필요한 정보와 권한만 줘야 하며, 새 규제가 아니라 기존 법의 적용 방법을 풀어낸 자료라는 점입니다.
+- 주목할 point: 최소 권한, 외부 전송 통제, 기억(메모리)과 삭제, 자동 실행 전 승인, 프롬프트 인젝션 대비 레드티밍 등 실무 점검 항목을 정리해 AI 에이전트를 기획·개발하는 팀이 바로 참고하기 좋습니다.
+- keyword: #AI에이전트 #개인정보보호 #컴플라이언스 #프롬프트인젝션 #MCP
+
+## [[클로바 시선 #62] 목소리에 담긴 인지 건강의 단서: 치매 조기 신호를 찾는 두 가지 접근](https://blog.naver.com/n_cloudplatform/224536393258)
 - 회사: 네이버 클라우드 플랫폼
-- 본문 요약: 네이버클라우드는 이미지 생성·편집 모델을 사전 학습 가중치 없이 처음부터 학습합니다. 이 글은 작은 모델로 기법을 하나씩 검증해 학습 레시피를 만든 과정입니다. 기준 모델은 VAE 잠재 공간 위의 MMDiT입니다. ImageNet 클래스 조건부 생성으로 먼저 비교하고 T2I에서 재검증했습니다. 평가는 FID·DINO-MMD·CLIP·Aesthetic 지표에 사람의 육안 비교를 더했습니다. 채택한 기법과 효과는 다음과 같습니다.
-  - FLUX.2 VAE: FID 30 도달이 37.5k 스텝 빨라졌습니다.
-  - Muon 옵티마이저: 같은 36시간 기준 FID가 AdamW 10.19에서 5.20으로 낮아졌습니다.
-  - 학습용·생성용 노이즈 이동 값 분리
-  - Self-Flow
-  - 롱 스킵: DINO-MMD가 6.30에서 4.53으로 개선됐습니다.
-  - VLM 여러 중간 계층 활용
-- 주목할 point: 스텝 수가 아니라 실제 GPU 경과 시간으로 비교했습니다. 같은 기법도 조합에 따라 효과가 달라진다는 사례도 남겼습니다. JiT(원본 직접 예측)는 VAE와 함께 쓸 때 이점이 없어 제외했고, 레지스터 토큰은 FID 차이가 측정 변동 범위 안이었습니다. 텍스트 인코더의 여러 계층을 쓰면 글자 렌더링이 눈에 띄게 정확해졌는데, 텍스트 렌더링이 텍스트 처리 방식의 차이를 드러내는 좋은 평가 기준이라는 점이 흥미롭습니다.
-- keyword: #이미지생성 #확산모델 #Muon #VAE #학습레시피
-
-## [6년 묵은 iOS 앱 모듈화, AI 에이전트와 4개월 만에 돌파하기](https://medium.com/wantedjobs/6%EB%85%84-%EB%AC%B5%EC%9D%80-ios-%EC%95%B1-%EB%AA%A8%EB%93%88%ED%99%94-ai-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%EC%99%80-4%EA%B0%9C%EC%9B%94-%EB%A7%8C%EC%97%90-%EB%8F%8C%ED%8C%8C%ED%95%98%EA%B8%B0-54b5a9645bed)
-- 회사: 원티드
-- 본문 요약: (원문 사이트(Medium)가 403을 반환해 원문 확인 불가 — velopers 요약 기반) 원티드는 6년간 미뤄 온 약 20만 줄 iOS 단일 타깃을 4개월 만에 도메인 Feature 구조로 바꿨습니다. 화면 하나를 고쳐도 앱 전체를 다시 빌드해야 했던 구조입니다. 바뀐 구조에서 Feature는 Domains의 Repository 프로토콜과 도메인 모델만 참조합니다. API·DTO·구현체는 WantedData에 internal로 감추고, 앱 셸과 데모 앱이 Infrastructure Umbrella로 이를 조립합니다. Claude Code는 의존성·커밋 빈도 실측, 설계 시각화, 파일럿 검증, 스택 PR 기반 반복 이관에 썼습니다.
-- 주목할 point: 원문 확인 불가로 세부 내용은 확인하지 못했습니다. 요약에 따르면 진입점 단위로 실험한 뒤 도메인 단위 Feature로 방향을 틀었습니다. 테스트는 Cuckoo·Quick에서 Swift Testing과 Spy/Stub으로 바꿨습니다. Mergeable Libraries로 첫 실행 시간 541ms를 확보했고, 모듈 카탈로그 검증·아키텍처 린트·스캐폴드·CI로 구조 규칙을 강제한다고 합니다.
-- keyword: #iOS #모듈화 #ClaudeCode #MergeableLibraries #아키텍처
-
-## [기술 부채, 이자 상환은 하고 가야지?](https://medium.com/wantedjobs/%EA%B8%B0%EC%88%A0-%EB%B6%80%EC%B1%84-%EC%9D%B4%EC%9E%90-%EC%83%81%ED%99%98%EC%9D%80-%ED%95%98%EA%B3%A0-%EA%B0%80%EC%95%BC%EC%A7%80-deab54bdf720)
-- 회사: 원티드
-- 본문 요약: (원문 사이트(Medium)가 403을 반환해 원문 확인 불가 — velopers 요약 기반) 의존 패키지 114개 중 100개가 구버전이던 웹 저장소를 8단계로 나눠 점진적으로 마이그레이션했습니다. 출발점은 Next.js 14·Pages Router·webpack이고 배포에 13~15분이 걸렸습니다. 라이브러리 정리, React Query 5, Next.js 15·16, React 19, Turbopack, App Router 순으로 옮겼습니다. 변경 전후 빌드에 고정 API 응답을 넣고 Playwright로 비교하는 694개 시나리오 동등성 검증 체계를 만들었습니다.
-- 주목할 point: 원문 확인 불가로 세부 내용은 확인하지 못했습니다. 요약에 따르면 Turbopack의 CSS 청킹 순서 차이로 생긴 레이아웃 변경은 `cssChunking: graph`로 맞췄습니다. App Router에서 React Query gcTime 타이머와 AsyncLocalStorage가 맞물려 메모리가 늘어난 문제는 서버용 QueryClient로 막고, 블루그린 배포와 점진적 트래픽 전환으로 OOM 이후 안정화했습니다. 응답 비교만이 아니라 "요청 후 서버에 남는 타이머·메모리 상태"도 검증해야 한다는 교훈을 남겼습니다.
-- keyword: #Nextjs #React19 #Turbopack #AppRouter #마이그레이션
-
-## [행동만 알던 공간이 처음 보는 검색어를 읽기까지](https://techblog.musinsa.com/%ED%96%89%EB%8F%99%EB%A7%8C-%EC%95%8C%EB%8D%98-%EA%B3%B5%EA%B0%84%EC%9D%B4-%EC%B2%98%EC%9D%8C-%EB%B3%B4%EB%8A%94-%EA%B2%80%EC%83%89%EC%96%B4%EB%A5%BC-%EC%9D%BD%EA%B8%B0%EA%B9%8C%EC%A7%80-dd34de5abd86)
-- 회사: 무신사
-- 본문 요약: (원문 사이트(Medium 기반)가 403을 반환해 원문 확인 불가 — velopers 요약 기반) 행동 그래프로 학습한 통합임베딩은 처음 보는 검색어를 표현하지 못했습니다. 무신사는 먼저 관계 표현을 TransE의 벡터 이동에서 RotatE의 복소평면 회전으로 바꿨습니다. 이어 키워드 엔티티와 언어모델을 행동 데이터로 함께 학습해 검색어·상품·유저를 같은 임베딩 공간에 놓았습니다. 그 결과 검색어와 배너 임베딩이 얼마나 가까운지로 검색 결과 상단 배너 후보를 고를 수 있게 됐습니다.
-- 주목할 point: 원문 확인 불가로 세부 내용은 확인하지 못했습니다. 요약에 따르면 RotatE는 TransE보다 precision@10이 27%, NDCG@10이 42% 높았고, 앱푸시 A/B 테스트 클릭률은 15.1% 올랐습니다. 공동 학습 모델로 사전 등록 검색어 클릭률은 9.1%, 자연어 검색어 클릭률은 약 22% 올랐습니다. 별도 파이프라인을 둘 때 생기던 키워드·상품 벡터 시점 불일치도 사라졌다고 합니다.
-- keyword: #추천시스템 #지식그래프임베딩 #RotatE #언어모델 #개인화
-
-## [닮았는데, 왜 다른 사람처럼 보일까?](https://techblog.gccompany.co.kr/%EB%8B%AE%EC%95%98%EB%8A%94%EB%8D%B0-%EC%99%9C-%EB%8B%A4%EB%A5%B8-%EC%82%AC%EB%9E%8C%EC%B2%98%EB%9F%BC-%EB%B3%B4%EC%9D%BC%EA%B9%8C-0b767c19844f)
-- 회사: 여기어때
-- 본문 요약: (원문 사이트(Medium 기반)가 403을 반환해 원문 확인 불가 — velopers 요약 기반) 제한된 촬영 자산만으로 셀럽의 새 의상·장소·포즈 장면을 AI로 만든 경험입니다. 얼굴은 닮았는데 체형·표정·헤어스타일이 달라 같은 사람으로 보이지 않는 문제가 있었습니다. 원인은 세 가지였습니다. 레퍼런스 정보가 부족했고, 얼굴·의상·포즈 레퍼런스의 역할이 섞였고, 부분 수정 때 잘 나온 요소까지 함께 바뀌었습니다.
-- 주목할 point: 원문 확인 불가로 세부 내용은 확인하지 못했습니다. 요약에 따르면 얼굴형·이목구비·헤어라인·신체 비율은 고정하고 의상·포즈·배경만 바꿀 대상으로 나눴습니다. 레퍼런스마다 무엇을 참조할지(얼굴·헤어·포즈·의상·로고) 명시하고, 로고와 타이포그래피는 후반에 합성했습니다. 영상은 시작·끝과 표정·자세가 크게 변하는 중간 구간에서 인물 일관성을 검수했다고 합니다.
-- keyword: #생성형AI #이미지생성 #인물일관성 #프롬프트 #크리에이티브
+- 본문 요약: Interspeech 2026에 채택된 네이버클라우드의 두 논문을 소개합니다. 인지 저하는 말에 언어적 변화(돌려 말하기, 자기 수정, 단조로운 어휘)와 음향적 변화(머뭇거림, 느린 발화 속도)를 남깁니다. 연구 ①은 Whisper 내부 표현에서 음향 단서를 뽑는 경로와 LLM이 언어 특징(LLM이 직접 만든 주제 분류 체계 포함)을 뽑는 경로를 게이트 융합으로 결합했고, 연구 ②는 멈춤 표시 전사, 발화 흐름 통계 등 네 가지 관점을 한 프롬프트에 담아 LLM 하나로 판단합니다.
+- 주목할 point: 두 접근 모두 ADReSSo 벤치마크에서 F1 90.14%를 기록해 기존 최고 기록(87.32%)을 넘었습니다. 다만 실제 진단을 대체하려면 추가 검증이 필요하다는 점을 밝힙니다.
+- keyword: #음성AI #치매 #Whisper #LLM #Interspeech
